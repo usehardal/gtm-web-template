@@ -1254,6 +1254,7 @@ const Object = require('Object');
 // Tenant ID, Source ID and the tracking domain go through window.__hardalConfig, never into this URL.
 const TRACKER_URL = 'https://analytics.usehardal.com/tracker.js';
 const QUEUE_KEY = 'hrdQueue';
+const PENDING_CONSENT_KEY = 'hrdPendingConsent';
 const QUEUE_MAX = 100;
 
 // Hardal standard events (docs.usehardal.com/setup/events/standard-events).
@@ -1459,6 +1460,11 @@ function send(method, args) {
     debug('sent hrd.' + method, args);
     return true;
   }
+  if (method === 'consent') {
+    templateStorage.setItem(PENDING_CONSENT_KEY, args[0]);
+    debug('tracker not loaded yet, saved pending consent', args[0]);
+    return true;
+  }
   const q = getQueue();
   if (q.length >= QUEUE_MAX) {
     debug('pre-load queue is full (' + QUEUE_MAX + ' calls), call dropped: hrd.' + method, args[0]);
@@ -1471,9 +1477,20 @@ function send(method, args) {
 }
 
 function flushQueue() {
+  const pendingConsent = templateStorage.getItem(PENDING_CONSENT_KEY);
+  if (isSet(pendingConsent)) {
+    invoke('consent', [pendingConsent]);
+    templateStorage.removeItem(PENDING_CONSENT_KEY);
+  }
   const q = getQueue();
   templateStorage.removeItem(QUEUE_KEY);
-  q.forEach(function (entry) { invoke(entry.method, entry.args); });
+  q.forEach(function (entry) {
+    if (entry.method === 'identify' && currentConsent() !== 'granted') {
+      debug('queued identify dropped: consent not granted');
+      return;
+    }
+    invoke(entry.method, entry.args);
+  });
   if (q.length) debug('flushed queued calls', q.length);
 }
 
@@ -2118,7 +2135,9 @@ ___TESTS___
 scenarios:
 - name: W-1 Configuration writes __hardalConfig once and keeps IDs out of the script URL
   code: |-
+    store.hrdPendingConsent = null;
     runCode(configData);
+    assertThat(calls).isEqualTo([]);
     assertThat(setWin.length).isEqualTo(1);
     assertThat(setWin[0].key).isEqualTo('__hardalConfig');
     assertThat(setWin[0].override).isEqualTo(true);
@@ -2229,6 +2248,35 @@ scenarios:
     assertThat(store.hrdConsentValue).isEqualTo('denied');
     runCode({tagType: 'identify', userId: 'USR_1'});
     assertThat(calls.length).isEqualTo(1);
+- name: W-7d Identify queued during load is dropped when consent is revoked before load
+  code: |-
+    injectMode = 'pending';
+    consentGranted = true;
+    runCode(configData);
+    runCode({tagType: 'identify', userId: 'USR_1', debug: true});
+    assertThat(store.hrdQueue[0].method).isEqualTo('identify');
+    consentGranted = false;
+    consentListener('analytics_storage', false);
+    pendingOk();
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
+    assertThat(logged('queued identify dropped: consent not granted')).isTrue();
+- name: W-7e A consent change is never dropped when the pre-load queue is full
+  code: |-
+    injectMode = 'pending';
+    runCode(configData);
+    for (let i = 0; i < 100; i++) {
+      dl['gtm.uniqueEventId'] = 100 + i;
+      runCode({tagType: 'event', eventSource: 'custom', customEventName: 'custom_' + i});
+    }
+    consentGranted = false;
+    consentListener('analytics_storage', false);
+    pendingOk();
+    assertThat(calls[0]).isEqualTo(['hrd.consent', 'denied', undefined]);
+    assertThat(calls.length).isEqualTo(101);
+    for (let i = 0; i < 100; i++) {
+      assertThat(calls[i + 1]).isEqualTo(['hrd.track', 'custom_' + i, {}]);
+    }
+    assertThat(store.hrdPendingConsent).isUndefined();
 - name: W-8 Identify does not call hrd.identify unless consent is granted
   code: |-
     consentGranted = false;
