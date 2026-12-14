@@ -83,6 +83,11 @@ ___TEMPLATE_PARAMETERS___
         "valueValidators": [
           {
             "type": "NON_EMPTY"
+          },
+          {
+            "type": "REGEX",
+            "args": ["^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[{][{][^{}]+[}][}])$"],
+            "errorMessage": "Enter a UUID from Hardal Setup or a GTM variable."
           }
         ],
         "alwaysInSummary": true
@@ -96,6 +101,11 @@ ___TEMPLATE_PARAMETERS___
         "valueValidators": [
           {
             "type": "NON_EMPTY"
+          },
+          {
+            "type": "REGEX",
+            "args": ["^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[{][{][^{}]+[}][}])$"],
+            "errorMessage": "Enter a UUID from Hardal Setup or a GTM variable."
           }
         ],
         "alwaysInSummary": true
@@ -155,7 +165,7 @@ ___TEMPLATE_PARAMETERS___
                 "name": "consentVariable",
                 "displayName": "Consent variable",
                 "simpleValueType": true,
-                "help": "A variable returning granted, denied, true or false.",
+                "help": "A variable returning granted, denied or false.",
                 "valueValidators": [
                   {
                     "type": "NON_EMPTY"
@@ -1216,7 +1226,7 @@ ___TEMPLATE_PARAMETERS___
             "displayValue": "denied"
           }
         ],
-        "help": "Use with a CMP callback trigger. A variable must return granted, denied, true or false."
+        "help": "Use with a CMP callback trigger. A variable must return granted, denied or false."
       }
     ]
   },
@@ -1232,8 +1242,6 @@ ___TEMPLATE_PARAMETERS___
 
 ___SANDBOXED_JS_FOR_WEB_TEMPLATE___
 
-// Hardal Analytics: web (client) GTM template. Design: DEV-3478 / DEV-5151.
-// Contract checked against usehardal/virgo-api src/modules/tracker/tracker.js (12 Dec 2026).
 const log = require('logToConsole');
 const setInWindow = require('setInWindow');
 const injectScript = require('injectScript');
@@ -1249,8 +1257,6 @@ const makeString = require('makeString');
 const getType = require('getType');
 const Object = require('Object');
 
-// Fixed Hardal asset host for tracker.js (confirmed by Emir, 12 Dec 2026).
-// The inject_script permission allows only https://analytics.usehardal.com/* .
 // Tenant ID, Source ID and the tracking domain go through window.__hardalConfig, never into this URL.
 const TRACKER_URL = 'https://analytics.usehardal.com/tracker.js';
 const QUEUE_KEY = 'hrdQueue';
@@ -1262,7 +1268,7 @@ const STANDARD_EVENTS = ['view_item', 'view_item_list', 'select_item', 'view_pro
   'select_promotion', 'search', 'add_to_cart', 'remove_from_cart', 'add_to_wishlist', 'view_cart',
   'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase', 'refund',
   'generate_lead', 'sign_up', 'login', 'share', 'subscribe', 'trial_start'];
-const EVENT_KEYS = ['transaction_id', 'value', 'currency', 'tax', 'shipping', 'coupon', 'items',
+const EVENT_KEYS = ['transaction_id', 'value', 'currency', 'tax', 'shipping', 'coupon', 'items', 'leads',
   'item_list_id', 'item_list_name', 'search_term', 'shipping_tier', 'payment_type',
   'promotion_id', 'promotion_name', 'creative_name', 'creative_slot', 'lead_id', 'lead_source',
   'method', 'content_type', 'item_id', 'list_name', 'list_id', 'plan', 'trial_days'];
@@ -1358,14 +1364,14 @@ function normaliseItem(raw, ctx, keepUnknown) {
   const q = isSet(raw.quantity) ? makeInteger(raw.quantity) : undefined;
   if (q === undefined || q !== q) {
     out.quantity = 1;
-    debug('item quantity missing, defaulted to 1', out.item_id);
+    debug('item quantity missing, defaulted to 1');
   } else {
     out.quantity = q;
   }
   if (!isSet(out.item_list_id) && isSet(ctx.item_list_id)) out.item_list_id = makeString(ctx.item_list_id);
   if (!isSet(out.item_list_name) && isSet(ctx.item_list_name)) out.item_list_name = makeString(ctx.item_list_name);
   ITEM_REQUIRED.forEach(function (k) {
-    if (out[k] === undefined) debug('item is missing required field ' + k + ' (event still sent)', out.item_id);
+    if (out[k] === undefined) debug('item is missing required field ' + k + ' (event still sent)');
   });
   return out;
 }
@@ -1374,7 +1380,7 @@ function normaliseParams(name, params, keepUnknown) {
   if (params.value !== undefined) {
     const v = parseValue(params.value);
     if (v === undefined) {
-      debug('invalid value dropped (must be a non-negative decimal)', params.value);
+      debug('invalid value dropped (must be a non-negative decimal)');
       Object.delete(params, 'value');
     } else {
       params.value = v;
@@ -1383,7 +1389,7 @@ function normaliseParams(name, params, keepUnknown) {
   if (params.currency !== undefined) {
     const c = parseCurrency(params.currency);
     if (c === undefined) {
-      debug('invalid currency dropped (must be a 3-letter ISO 4217 code)', params.currency);
+      debug('invalid currency dropped (must be a 3-letter ISO 4217 code)');
       Object.delete(params, 'currency');
     } else {
       params.currency = c;
@@ -1393,7 +1399,7 @@ function normaliseParams(name, params, keepUnknown) {
     if (params[k] !== undefined) {
       const n = toNumber(params[k]);
       if (n === undefined) {
-        debug('invalid ' + k + ' dropped', params[k]);
+        debug('invalid ' + k + ' dropped');
         Object.delete(params, k);
       } else {
         params[k] = n;
@@ -1403,7 +1409,7 @@ function normaliseParams(name, params, keepUnknown) {
   if (params.trial_days !== undefined) {
     const d = makeInteger(params.trial_days);
     if (d !== d) {
-      debug('invalid trial_days dropped', params.trial_days);
+      debug('invalid trial_days dropped');
       Object.delete(params, 'trial_days');
     } else {
       params.trial_days = d;
@@ -1418,7 +1424,7 @@ function normaliseParams(name, params, keepUnknown) {
       });
       params.items = items;
     } else {
-      debug('items is not an array, dropped', params.items);
+      debug('items is not an array, dropped');
       Object.delete(params, 'items');
     }
   }
@@ -1454,25 +1460,35 @@ function invoke(method, args) {
   callInWindow('hrd.' + method, args[0], args[1]);
 }
 
+function updateLoadingConsent(consent) {
+  if (!templateStorage.getItem('hrdConsentSource') || trackerReady()) return;
+  const config = copyFromWindow('__hardalConfig');
+  if (!config) return;
+  if (consent) config.consent = consent;
+  else Object.delete(config, 'consent');
+  setInWindow('__hardalConfig', config, true);
+}
+
 function send(method, args) {
   if (trackerReady()) {
     invoke(method, args);
-    debug('sent hrd.' + method, args);
+    debug('sent hrd.' + method);
     return true;
   }
   if (method === 'consent') {
+    updateLoadingConsent(args[0]);
     templateStorage.setItem(PENDING_CONSENT_KEY, args[0]);
-    debug('tracker not loaded yet, saved pending consent', args[0]);
+    debug('tracker not loaded yet, saved pending consent');
     return true;
   }
   const q = getQueue();
   if (q.length >= QUEUE_MAX) {
-    debug('pre-load queue is full (' + QUEUE_MAX + ' calls), call dropped: hrd.' + method, args[0]);
+    debug('pre-load queue is full (' + QUEUE_MAX + ' calls), call dropped: hrd.' + method);
     return false;
   }
   q.push({method: method, args: args});
   templateStorage.setItem(QUEUE_KEY, q);
-  debug('tracker not loaded yet, queued hrd.' + method, args[0]);
+  debug('tracker not loaded yet, queued hrd.' + method);
   return true;
 }
 
@@ -1495,23 +1511,28 @@ function flushQueue() {
 }
 
 function normConsent(v) {
-  if (v === true || v === 'granted' || v === 'true') return 'granted';
+  if (v === 'granted') return 'granted';
   if (v === false || v === 'denied' || v === 'false') return 'denied';
   return undefined;
 }
 
 function consentFromMode() {
-  return isConsentGranted('analytics_storage') ? 'granted' : 'denied';
+  const granted = isConsentGranted('analytics_storage');
+  return granted === true ? 'granted' : normConsent(granted);
 }
 
 function currentConsent() {
   const source = templateStorage.getItem('hrdConsentSource');
-  if (source === 'gcm') return consentFromMode();
+  if (source === 'gcm') {
+    const update = templateStorage.getItem('hrdConsentValue');
+    if (update && update !== 'granted') return update;
+    return consentFromMode();
+  }
   if (source === 'variable') return templateStorage.getItem('hrdConsentValue');
   if (source === 'site' && trackerReady()) {
     // hrd.consentStatus() returns { success, data: { consent: 'granted' | 'denied' | 'unknown' } }.
     const st = callInWindow('hrd.consentStatus');
-    return normConsent(st && st.data ? st.data.consent : undefined);
+    return st && st.data ? st.data.consent : undefined;
   }
   return undefined;
 }
@@ -1527,12 +1548,15 @@ function runConfiguration() {
     debug('Configuration needs Tenant ID, Source ID and Tracking domain');
     return data.gtmOnFailure();
   }
-  const source = data.consentSource || 'gcm';
+  const source = data.consentSource;
   let consent;
-  if (source === 'gcm') consent = consentFromMode();
-  if (source === 'variable') consent = normConsent(data.consentVariable);
+  const keepDenial = source === 'gcm' && templateStorage.getItem('hrdConsentSource') === 'gcm' &&
+    templateStorage.getItem('hrdConsentValue') === 'denied';
+  if (source === 'gcm') consent = keepDenial ? 'denied' : consentFromMode();
+  if (source === 'variable') consent = normConsent(data.consentVariable) || templateStorage.getItem(PENDING_CONSENT_KEY);
   templateStorage.setItem('hrdConsentSource', source);
-  if (source === 'variable') templateStorage.setItem('hrdConsentValue', consent);
+  if (keepDenial || (source === 'variable' && consent)) templateStorage.setItem('hrdConsentValue', consent);
+  else templateStorage.removeItem('hrdConsentValue');
   debug('consent read at Configuration (' + source + ')', consent || 'unknown');
   if (isSet(consent) && isSet(templateStorage.getItem(PENDING_CONSENT_KEY))) {
     templateStorage.removeItem(PENDING_CONSENT_KEY);
@@ -1546,8 +1570,8 @@ function runConfiguration() {
     sourceId: makeString(data.sourceId),
     hostUrl: stripSlash(data.trackingDomain),
     collectEndpoint: isSet(data.collectPath) ? makeString(data.collectPath) : '/collect/',
-    autoTrack: data.autoTrack !== false,
-    spa: data.spa !== false
+    autoTrack: makeString(data.autoTrack !== false),
+    spa: makeString(data.spa !== false)
   };
   if (consent) config.consent = consent;
   setInWindow('__hardalConfig', config, true);
@@ -1556,13 +1580,23 @@ function runConfiguration() {
   if (source === 'gcm' && templateStorage.getItem('hrdListener') !== true) {
     templateStorage.setItem('hrdListener', true);
     addConsentListener('analytics_storage', function (type, granted) {
+      if (templateStorage.getItem('hrdConsentSource') !== 'gcm') return;
       const s = granted ? 'granted' : 'denied';
+      templateStorage.setItem('hrdConsentValue', s);
       debug('Consent Mode analytics_storage changed', s);
       send('consent', [s]);
     });
   }
 
+  // Cached script injections do not re-read the configuration.
+  if (consent && trackerReady()) invoke('consent', [consent]);
+
   injectScript(TRACKER_URL, function () {
+    if (!copyFromWindow('hrd')) {
+      templateStorage.setItem('hrdReady', false);
+      log('[Hardal] tracker.js loaded but window.hrd is missing');
+      return data.gtmOnFailure();
+    }
     templateStorage.setItem('hrdReady', true);
     debug('tracker.js loaded');
     flushQueue();
@@ -1573,23 +1607,37 @@ function runConfiguration() {
   }, 'hardal-tracker');
 }
 
+// The data layer model retains keys across pushes. Match the message GTM is processing.
+function currentMessage(uid) {
+  if (!isSet(uid)) return {};
+  const messages = copyFromWindow('dataLayer') || [];
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if (message && message.event && message['gtm.uniqueEventId'] === uid) return message;
+  }
+  // GTM exposes gtag('event', ...) parameters in eventModel for the current event.
+  return {ecommerce: copyFromDataLayer('eventModel', 2)};
+}
+
 function runEvent() {
+  const uid = copyFromDataLayer('gtm.uniqueEventId');
   const source = data.eventSource || 'dataLayer';
   const keepUnknown = data.keepUnknownItemFields !== false;
   const params = {};
   let name;
   if (source === 'dataLayer' || source === 'variable') {
-    const ecommerce = source === 'dataLayer' ? copyFromDataLayer('ecommerce', 1) : data.ecommerceVariable;
+    const message = source === 'dataLayer' ? currentMessage(uid) : {};
+    const ecommerce = source === 'dataLayer' ? message.ecommerce : data.ecommerceVariable;
     name = data.eventNameMode === 'override' ? data.eventNameOverride : copyFromDataLayer('event', 1);
     if (getType(ecommerce) === 'object') {
       pick(ecommerce, params, EVENT_KEYS);
     } else {
-      debug('no GA4 ecommerce object found for this event', name);
+      debug('no GA4 ecommerce object found for this event');
     }
     if (source === 'dataLayer') {
       TOP_LEVEL_KEYS.forEach(function (k) {
         if (params[k] === undefined) {
-          const v = copyFromDataLayer(k, 1);
+          const v = message[k];
           if (isSet(v)) params[k] = v;
         }
       });
@@ -1602,7 +1650,7 @@ function runEvent() {
   } else {
     name = data.customEventName;
     if (STANDARD_EVENTS.indexOf(name) !== -1) {
-      debug('custom event name must not reuse a standard event name', name);
+      debug('custom event name must not reuse a standard event name');
       return data.gtmOnFailure();
     }
   }
@@ -1616,13 +1664,18 @@ function runEvent() {
   });
   normaliseParams(name, params, keepUnknown);
 
+  if (getType(params.items) === 'array' && params.items.length &&
+      getType(params.leads) === 'array' && params.leads.length) {
+    debug('items and leads cannot be sent together');
+    return data.gtmOnFailure();
+  }
+
   // Double-fire guard only (not a dedup key): one send per gtm.uniqueEventId and event name.
-  const uid = copyFromDataLayer('gtm.uniqueEventId');
   if (isSet(uid)) {
     const key = makeString(uid) + ':' + name;
     const sent = templateStorage.getItem('hrdSent') || {};
     if (sent[key] === true) {
-      debug('skipped: this event already fired for gtm.uniqueEventId ' + key);
+      debug('skipped: this event already fired for gtm.uniqueEventId');
       return data.gtmOnSuccess();
     }
     sent[key] = true;
@@ -1637,8 +1690,6 @@ function runIdentify() {
     debug('identify skipped: User ID is empty');
     return data.gtmOnSuccess();
   }
-  // tracker.js only blocks identify when consent is explicitly denied; Hardal docs say identify
-  // only after consent is granted, so the template checks it first.
   const consent = currentConsent();
   if (consent !== 'granted') {
     debug('identify skipped: consent not granted', consent || 'unknown');
@@ -1653,10 +1704,13 @@ function runIdentify() {
 }
 
 function runConsentUpdate() {
-  const status = isSet(data.consentStatus) ? data.consentStatus : 'gcm';
+  const status = data.consentStatus;
   const s = status === 'gcm' ? consentFromMode() : normConsent(status);
   if (!s) {
-    debug('consent update skipped: unrecognised value', status);
+    templateStorage.setItem('hrdConsentValue', 'unknown');
+    templateStorage.removeItem(PENDING_CONSENT_KEY);
+    updateLoadingConsent(undefined);
+    debug('consent update skipped: unrecognised value');
     return data.gtmOnFailure();
   }
   templateStorage.setItem('hrdConsentValue', s);
@@ -1716,7 +1770,7 @@ ___WEB_PERMISSIONS___
             "listItem": [
               {
                 "type": 1,
-                "string": "https://analytics.usehardal.com/*"
+                "string": "https://analytics.usehardal.com/tracker.js"
               }
             ]
           }
@@ -1740,6 +1794,21 @@ ___WEB_PERMISSIONS___
           "value": {
             "type": 2,
             "listItem": [
+              {
+                "type": 3,
+                "mapKey": [
+                  {"type": 1, "string": "key"},
+                  {"type": 1, "string": "read"},
+                  {"type": 1, "string": "write"},
+                  {"type": 1, "string": "execute"}
+                ],
+                "mapValue": [
+                  {"type": 1, "string": "dataLayer"},
+                  {"type": 8, "boolean": true},
+                  {"type": 8, "boolean": false},
+                  {"type": 8, "boolean": false}
+                ]
+              },
               {
                 "type": 3,
                 "mapKey": [
@@ -1767,7 +1836,7 @@ ___WEB_PERMISSIONS___
                   },
                   {
                     "type": 8,
-                    "boolean": false
+                    "boolean": true
                   },
                   {
                     "type": 8,
@@ -2005,7 +2074,7 @@ ___WEB_PERMISSIONS___
             "listItem": [
               {
                 "type": 1,
-                "string": "ecommerce"
+                "string": "eventModel"
               },
               {
                 "type": 1,
@@ -2014,46 +2083,6 @@ ___WEB_PERMISSIONS___
               {
                 "type": 1,
                 "string": "gtm.uniqueEventId"
-              },
-              {
-                "type": 1,
-                "string": "search_term"
-              },
-              {
-                "type": 1,
-                "string": "method"
-              },
-              {
-                "type": 1,
-                "string": "lead_id"
-              },
-              {
-                "type": 1,
-                "string": "lead_source"
-              },
-              {
-                "type": 1,
-                "string": "content_type"
-              },
-              {
-                "type": 1,
-                "string": "item_id"
-              },
-              {
-                "type": 1,
-                "string": "list_name"
-              },
-              {
-                "type": 1,
-                "string": "list_id"
-              },
-              {
-                "type": 1,
-                "string": "plan"
-              },
-              {
-                "type": 1,
-                "string": "trial_days"
               }
             ]
           }
@@ -2150,8 +2179,8 @@ scenarios:
       sourceId: SOURCE_ID,
       hostUrl: 'https://analytics.example.com',
       collectEndpoint: '/collect/',
-      autoTrack: true,
-      spa: true,
+      autoTrack: 'true',
+      spa: 'true',
       consent: 'granted'
     });
     assertThat(injected.length).isEqualTo(1);
@@ -2159,6 +2188,17 @@ scenarios:
     assertThat(injected[0].indexOf('tenant-1')).isEqualTo(-1);
     assertThat(injected[0].indexOf(SOURCE_ID)).isEqualTo(-1);
     assertApi('gtmOnSuccess').wasCalled();
+- name: W-1b Disabled tracking switches use strings
+  code: |-
+    configData.autoTrack = false;
+    runCode(configData);
+    assertThat(setWin[0].value.autoTrack).isEqualTo('false');
+    assertThat(setWin[0].value.spa).isEqualTo('true');
+    configData.autoTrack = true;
+    configData.spa = false;
+    runCode(configData);
+    assertThat(setWin[1].value.autoTrack).isEqualTo('true');
+    assertThat(setWin[1].value.spa).isEqualTo('false');
 - name: W-2 Events fired before tracker.js loads are queued (max 100, FIFO) and flushed on load
   code: |-
     injectMode = 'pending';
@@ -2181,10 +2221,29 @@ scenarios:
     runCode(configData);
     dl = {event: 'purchase', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 7};
     runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'inherit', keepUnknownItemFields: true});
-    assertApi('copyFromDataLayer').wasCalledWith('ecommerce', 1);
+    assertApi('copyFromWindow').wasCalledWith('dataLayer');
     assertThat(calls.length).isEqualTo(1);
     assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', EXPECTED_PURCHASE]);
     assertApi('gtmOnSuccess').wasCalled();
+- name: W-3b Login inherits nothing from a previous purchase
+  code: |-
+    runCode(configData);
+    const ev = {tagType: 'event', eventSource: 'dataLayer'};
+    dl = {event: 'purchase', 'gtm.uniqueEventId': 1, ecommerce: {value: 5}, search_term: 'shirt', lead_id: 'L'};
+    messages.push(dl);
+    messages.push({event: 'login', 'gtm.uniqueEventId': 2, method: 'email'});
+    runCode(ev);
+    dl = {event: 'login', 'gtm.uniqueEventId': 2, method: 'email', ecommerce: dl.ecommerce, search_term: 'shirt', lead_id: 'L'};
+    runCode(ev);
+    assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', {value: 5, search_term: 'shirt', lead_id: 'L'}]);
+    assertThat(calls[1]).isEqualTo(['hrd.track', 'login', {method: 'email'}]);
+- name: W-3c A gtag event uses its eventModel when the Arguments object is unavailable
+  code: |-
+    runCode(configData);
+    messages.push(undefined);
+    dl = {event: 'purchase', 'gtm.uniqueEventId': 3, eventModel: GA4_PURCHASE, lead_id: 'old'};
+    runCode({tagType: 'event', eventSource: 'dataLayer'});
+    assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', EXPECTED_PURCHASE]);
 - name: W-4 Variable source with a GA4 ecommerce object gives the same output as W-3
   code: |-
     runCode(configData);
@@ -2227,6 +2286,8 @@ scenarios:
     runCode(configData);
     assertThat(setWin[1].value.consent).isEqualTo('granted');
     assertThat(listenerCount).isEqualTo(1);
+    assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined]]);
+    calls = [];
     consentListener('analytics_storage', true);
     consentListener('analytics_storage', false);
     assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined], ['hrd.consent', 'denied', undefined]]);
@@ -2238,6 +2299,8 @@ scenarios:
     assertThat(listenerCount).isEqualTo(1);
     assertThat(calls.length).isEqualTo(0);
     consentListener('analytics_storage', false);
+    assertThat(setWin[1].value.consent).isEqualTo('denied');
+    assertThat(setWin[1].value.tenantId).isEqualTo(configData.tenantId);
     assertThat(calls.length).isEqualTo(0);
     pendingOk();
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
@@ -2319,12 +2382,146 @@ scenarios:
     consentGranted = true;
     runCode(idData);
     assertThat(calls).isEqualTo([['hrd.identify', 'USR_1', {email: 'a@example.com'}]]);
+- name: W-8b Debug logs contain only method and status messages
+  code: |-
+    runCode(configData);
+    mock('logToConsole', function (message, value) { logs.push([message, value]); });
+    logs = [];
+    runCode({tagType: 'identify', userId: 'USR_1', userTraits: [{trait: 'email', value: 'a@example.com'}], debug: true});
+    dl = {event: 'add_to_cart'};
+    runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: {value: 12}, eventNameMode: 'inherit', debug: true});
+    assertThat(logs).isEqualTo([['[Hardal] sent hrd.identify', undefined], ['[Hardal] sent hrd.track', undefined]]);
 - name: W-9 tracker.js load failure calls gtmOnFailure
   code: |-
     injectMode = 'fail';
     runCode(configData);
     assertApi('gtmOnFailure').wasCalled();
     assertApi('gtmOnSuccess').wasNotCalled();
+- name: W-9b Script loaded without hrd fails and leaves the queue intact
+  code: |-
+    configData.debug = false;
+    injectMode = 'missing';
+    store.hrdQueue = [{method: 'track', args: ['first', {}]}];
+    runCode(configData);
+    assertApi('gtmOnFailure').wasCalled();
+    assertApi('gtmOnSuccess').wasNotCalled();
+    assertThat(logged('window.hrd is missing')).isTrue();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue.length).isEqualTo(1);
+    injectMode = 'success';
+    runCode(configData);
+    assertThat(calls).isEqualTo([['hrd.track', 'first', {}]]);
+- name: W-10 Leads pass through ecommerce on the current message and variable
+  code: |-
+    runCode(configData);
+    const leads = [{lead_id: 'L1', lead_source: 'web', category: 'demo'}];
+    dl = {event: 'generate_lead', ecommerce: {leads: leads}, 'gtm.uniqueEventId': 1};
+    runCode({tagType: 'event'});
+    dl['gtm.uniqueEventId'] = 2;
+    runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: {leads: leads}});
+    const expected = ['hrd.track', 'generate_lead', {leads: leads}];
+    assertThat(calls).isEqualTo([expected, expected]);
+- name: W-11 Mixed nonempty items and leads fail before queueing
+  code: |-
+    dl = {event: 'purchase', ecommerce: {items: [{}], leads: [{}]}, 'gtm.uniqueEventId': 1};
+    runCode({tagType: 'event'});
+    assertApi('gtmOnFailure').wasCalled();
+    assertThat(store.hrdQueue).isUndefined();
+- name: W-12 Missing Consent Mode result leaves consent unset
+  code: |-
+    consentGranted = undefined;
+    runCode(configData);
+    assertThat(setWin[0].value.consent).isUndefined();
+- name: W-13 An empty CMP update cannot grant or replay identity
+  code: |-
+    injectMode = 'pending';
+    configData.consentSource = 'variable';
+    configData.consentVariable = 'granted';
+    runCode(configData);
+    runCode({tagType: 'identify', userId: 'queued'});
+    runCode({tagType: 'consent', consentStatus: ''});
+    pendingOk();
+    runCode({tagType: 'identify', userId: 'later'});
+    assertThat(calls).isEqualTo([]);
+    assertThat(setWin[setWin.length - 1].value.consent).isUndefined();
+- name: W-14 Only the granted string permits identity from a variable
+  code: |-
+    configData.consentSource = 'variable';
+    configData.consentVariable = true;
+    runCode(configData);
+    runCode({tagType: 'identify', userId: 'user'});
+    configData.consentVariable = 'true';
+    runCode(configData);
+    runCode({tagType: 'identify', userId: 'user'});
+    assertThat(calls).isEqualTo([]);
+    assertThat(setWin[0].value.consent).isUndefined();
+- name: W-15 Explicit revocation overrides a still granted Consent Mode reading
+  code: |-
+    injectMode = 'pending';
+    runCode(configData);
+    runCode({tagType: 'identify', userId: 'queued'});
+    runCode({tagType: 'consent', consentStatus: 'denied'});
+    assertThat(setWin[1].value.consent).isEqualTo('denied');
+    pendingOk();
+    runCode({tagType: 'identify', userId: 'later'});
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
+- name: W-15b Repeated Configuration respects revocation until Consent Mode changes
+  code: |-
+    runCode(configData);
+    runCode({tagType: 'consent', consentStatus: 'denied'});
+    runCode(configData);
+    assertThat(setWin[1].value.consent).isEqualTo('denied');
+    runCode({tagType: 'identify', userId: 'blocked'});
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined], ['hrd.consent', 'denied', undefined]]);
+    consentListener('analytics_storage', true);
+    runCode({tagType: 'identify', userId: 'allowed'});
+    assertThat(calls[3]).isEqualTo(['hrd.identify', 'allowed', {}]);
+- name: W-15c First Configuration supersedes an earlier denial with current Consent Mode
+  code: |-
+    runCode({tagType: 'consent', consentStatus: 'denied'});
+    runCode(configData);
+    assertThat(setWin[0].value.consent).isEqualTo('granted');
+    runCode({tagType: 'identify', userId: 'allowed'});
+    assertThat(calls).isEqualTo([['hrd.identify', 'allowed', {}]]);
+- name: W-16 Repeated variable Configuration revokes running tracker consent
+  code: |-
+    configData.consentSource = 'variable';
+    configData.consentVariable = 'granted';
+    runCode(configData);
+    configData.consentVariable = 'denied';
+    runCode(configData);
+    runCode({tagType: 'identify', userId: 'user'});
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
+- name: W-17 Missing source does not select Consent Mode
+  code: |-
+    configData.consentSource = undefined;
+    runCode(configData);
+    assertThat(setWin[0].value.consent).isUndefined();
+    runCode({tagType: 'identify', userId: 'user'});
+    assertThat(calls).isEqualTo([]);
+- name: W-18 Site consent must be the granted string
+  code: |-
+    configData.consentSource = 'site';
+    runCode(configData);
+    assertThat(setWin[0].value.consent).isUndefined();
+    let status = true;
+    mock('callInWindow', function (path) {
+      if (path === 'hrd.consentStatus') return {data: {consent: status}};
+      calls.push(path);
+    });
+    runCode({tagType: 'identify', userId: 'user'});
+    status = 'unknown';
+    runCode({tagType: 'identify', userId: 'user'});
+    assertThat(calls).isEqualTo([]);
+    status = 'granted';
+    runCode({tagType: 'identify', userId: 'user'});
+    assertThat(calls).isEqualTo(['hrd.identify']);
+- name: W-19 Pending denial reaches startup when the variable has no newer decision
+  code: |-
+    runCode({tagType: 'consent', consentStatus: 'denied'});
+    configData.consentSource = 'variable';
+    runCode(configData);
+    assertThat(setWin[0].value.consent).isEqualTo('denied');
 setup: |-
   const SOURCE_ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
   const configData = {
@@ -2384,10 +2581,21 @@ setup: |-
   mock('injectScript', function (url, ok, fail) {
     injected.push(url);
     if (injectMode === 'success') { windowHrd = {}; ok(); }
+    if (injectMode === 'missing') { ok(); }
     if (injectMode === 'fail') { fail(); }
     if (injectMode === 'pending') { pendingOk = function () { windowHrd = {}; ok(); }; }
   });
-  mock('copyFromWindow', function (k) { return k === 'hrd' ? windowHrd : undefined; });
+  const messages = [];
+  mock('copyFromWindow', function (k) {
+    if (k === '__hardalConfig' && setWin.length) {
+      const value = setWin[setWin.length - 1].value;
+      const copy = {};
+      require('Object').keys(value).forEach(function (key) { copy[key] = value[key]; });
+      return copy;
+    }
+    if (k === 'dataLayer') return messages.length ? messages : [dl];
+    return k === 'hrd' ? windowHrd : undefined;
+  });
   mock('callInWindow', function (path, a, b) { calls.push([path, a, b]); });
   mock('copyFromDataLayer', function (k) { return dl[k]; });
   mock('isConsentGranted', function () { return consentGranted; });
@@ -2397,6 +2605,6 @@ setup: |-
 
 ___NOTES___
 
-Hardal web template v1 (DEV-5151). Built from the DEV-3478 design. tracker.js loads from https://analytics.usehardal.com/tracker.js and needs the window.__hardalConfig fallback in virgo-api (see virgo-tracker-bridge.patch.md).
+Hardal web template v1. Configuration writes window.__hardalConfig before loading tracker.js.
 
 

@@ -2,16 +2,18 @@
 
 Official Google Tag Manager (web container) template for [Hardal](https://usehardal.com): privacy-first, first-party analytics. It loads the Hardal tracker, sends every Hardal standard ecommerce and lead event from your GA4 dataLayer, and follows Google Consent Mode v2.
 
-> **Status: pre-release.** This template is not in the Community Template Gallery yet. Until it is, import `template.tpl` by hand: in GTM, **Templates → Tag Templates → New → ⋮ → Import**. It also needs a `tracker.js` update (reading `window.__hardalConfig`) that is not live yet; until then the Configuration tag loads the script but the tracker does not start.
+> **Status: pre-release.** This template requires a `tracker.js` update that reads `window.__hardalConfig`. That update is not live yet. Until the template is in the Community Template Gallery, import `template.tpl` in GTM via **Templates → Tag Templates → New → ⋮ → Import**. Configuration fails if `tracker.js` loads without initializing `window.hrd`.
 
 ## How it works
 
-- **Script host:** `tracker.js` always loads from `https://analytics.usehardal.com/tracker.js` (the template's only `inject_script` permission is `https://analytics.usehardal.com/*`). This URL is set once, in the `TRACKER_URL` constant of `template.tpl`.
+- **Script host:** The template can inject only `https://analytics.usehardal.com/tracker.js`.
 - **Data stays first-party:** events go to *your* tracking domain (for example `https://analytics.example.com/collect/`), not to the script host.
 - **No IDs in URLs:** the Configuration tag writes `window.__hardalConfig` (tenant ID, source ID, tracking domain, collect path, auto-track, SPA, initial consent) before it injects the script.
-- **Queue before load:** Event, Identify and Consent update tags that fire before `tracker.js` has loaded are held in template storage (FIFO, at most 100 calls) and sent as soon as it loads. A 101st call is dropped with a debug warning.
+- **Queue before load:** Up to 100 Event and Identify calls wait in page storage. Tag success while queued means the call was accepted. If initialization fails, calls stay queued until successful initialization or page unload. The latest pending consent is stored separately.
 
 ## Setup
+
+**Remove any existing Hardal snippet** before enabling Configuration so two trackers don’t run.
 
 1. Import `template.tpl` (or add **Hardal Analytics** from the Community Template Gallery).
 2. **Configuration tag** — Tag type *Configuration*, trigger **All Pages** (or *Consent Initialization – All Pages* only if your CMP sets Consent Mode defaults there first).
@@ -29,6 +31,8 @@ Official Google Tag Manager (web container) template for [Hardal](https://usehar
 4. **Identify tag** (optional) — fire after login or sign-up. Runs **only when consent is granted**. Never use an email address as the User ID. Traits: email, phone, firstName, lastName, birthday, gender, city, state, zip, country.
 5. **Consent update tag** (optional) — for a CMP callback trigger: *From Consent Mode*, *granted*, *denied* or a variable.
 
+For lead events, pass an array of lead objects in `ecommerce.leads` on the current dataLayer message or in the ecommerce variable. The tag fails if both `items` and `leads` are non-empty arrays.
+
 Supported standard events: `view_item`, `view_item_list`, `select_item`, `view_promotion`, `select_promotion`, `search`, `add_to_cart`, `remove_from_cart`, `add_to_wishlist`, `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, `purchase`, `refund`, `generate_lead`, `sign_up`, `login`, `share`, `subscribe`, `trial_start`. Items are mapped to the [Hardal Item object](https://docs.usehardal.com/setup/events/standard-events#item-object); unknown GA4 item fields pass through unless you turn that off.
 
 ## Consent (read this)
@@ -41,13 +45,24 @@ With *Google Consent Mode v2* the tag reads `analytics_storage` when the Configu
 >
 > Use Preview with *Debug logging* on: the console shows the consent value the tag read.
 
-Other consent sources: *Custom variable* (for CMPs without Consent Mode; returns granted / denied / true / false) and *Site manages consent* (your code calls `hrd.consent`; the template never does). For "no tracking before consent", use GTM's built-in *Additional consent checks* on the Configuration tag.
+Other consent sources: *Custom variable* (for CMPs without Consent Mode; only the string `granted` grants consent, while `denied`, `false` and boolean false deny it) and *Site manages consent* (your code calls `hrd.consent`; the template never does). For "no tracking before consent", use GTM's built-in *Additional consent checks* on the Configuration tag.
+
+Without a decision, Configuration omits `consent` and the tracker starts with unknown consent. A change during loading updates the startup settings before automatic tracking begins. Repeating Configuration with a decision updates the running tracker. Identify checks consent again before replaying queued calls.
 
 ## Identify and hashing
 
 - The Identify tag calls `hrd.identify(userId, traits)` only when consent is **granted**. With *Google Consent Mode v2* it reads `analytics_storage` when it fires; with *Custom variable* it uses the latest value from the Configuration or Consent update tag; with *Site manages consent* it asks `hrd.consentStatus()`. If consent is denied or unknown, it logs a debug line and sends nothing.
 - Fire it **after** the Configuration tag (for example on a login or sign-up trigger, or with tag sequencing).
 - Traits are sent as entered (no hashing in the browser), over HTTPS to your first-party tracking domain. Hardal formats and SHA-256 hashes email and phone itself for each ad destination (Meta, TikTok, Google), so send raw values for the best match rates.
+
+## Known limitations
+
+- Lead objects are sent as provided. Keep personal data out of leads unless consent is granted.
+- The editor checks UUID format. The template does not check UUID versions at runtime or validate every domain and path supplied by variables.
+- Use the documented field names. Alternative spellings are not mapped.
+- The duplicate-event list grows for the life of the page. Once 100 calls are waiting, extra calls are dropped with a debug message only.
+- If tracker initialization fails, the template does not automatically retry.
+- A running tracker accepts only granted or denied updates. If a decision becomes unavailable, Identify stops, but the tracker keeps its last decision. Send an explicit denial to revoke consent.
 
 ## Debugging
 
@@ -61,9 +76,9 @@ Hardal does not deduplicate browser and server copies of one event yet. Send eac
 
 | Permission | Scope |
 | --- | --- |
-| Injects scripts | `https://analytics.usehardal.com/*` |
-| Accesses global variables | write `__hardalConfig`; read `hrd`; execute `hrd.track`, `hrd.identify`, `hrd.consent`, `hrd.consentStatus` |
-| Reads data layer | `ecommerce`, `event`, `gtm.uniqueEventId`, `search_term`, `method`, `lead_id`, `lead_source`, `content_type`, `item_id`, `list_name`, `list_id`, `plan`, `trial_days` |
+| Injects scripts | `https://analytics.usehardal.com/tracker.js` |
+| Accesses global variables | read and write `__hardalConfig`; read `hrd` and `dataLayer`; execute `hrd.track`, `hrd.identify`, `hrd.consent`, `hrd.consentStatus` |
+| Reads data layer | `eventModel`, `event`, `gtm.uniqueEventId` |
 | Accesses consent state | read `analytics_storage` |
 | Accesses template storage | queue and settings for this page |
 | Logs to console | debug only |
@@ -74,14 +89,14 @@ No cookies, pixels or HTTP requests are made by the template; `tracker.js` sends
 
 - `template.tpl` is the template; `metadata.yaml` is the Gallery metadata. Its `sha` is a placeholder (`REPLACE_WITH_RELEASE_COMMIT_SHA`) until the first release commit on `main` exists.
 - The unit tests live in the template's `___TESTS___` section, so they also run in GTM's template editor (**Tests** tab).
-- CI (`validate / checks`) runs `.github/scripts/validate.mjs` on every pull request and on pushes to `main`: it checks the template sections, JSON, YAML, JavaScript syntax, sandbox restrictions, permissions and `metadata.yaml`, then runs every W-1..W-9 test case. Run it locally with:
+- CI (`validate / checks`) runs `.github/scripts/validate.mjs` on every pull request and on pushes to `main`: it checks the template sections, JSON, YAML, JavaScript syntax, sandbox restrictions, permissions and `metadata.yaml`, then runs every W-1..W-19 test case. Run it locally with:
 
 ```sh
 npm install --no-save --no-package-lock --prefix .github/scripts js-yaml@4.1.0
 node .github/scripts/validate.mjs
 ```
 
-- Changes reach `main` only through a reviewed pull request from a branch named after its Linear issue (`feature/dev-1234` or `bug/dev-1234`).
+- Changes reach `main` only through a reviewed pull request from a work branch.
 
 ## License
 

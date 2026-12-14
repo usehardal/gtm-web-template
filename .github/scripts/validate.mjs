@@ -148,9 +148,27 @@ function verify(dir, kind) {
   const permIds = (perms || []).map((p) => p.instance.key.publicId);
   lintSandbox(code, kind === 'web' ? WEB_APIS : SERVER_APIS, permIds, 'sandboxed JS');
   if (kind === 'web') {
+    for (const name of ['tenantId', 'sourceId']) {
+      const rule = all.find(p => p.name === name).valueValidators.find(v => v.type === 'REGEX');
+      const rx = rule && new RegExp(rule.args[0]);
+      const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+      ok(rx && rx.test(id) && rx.test(id.toUpperCase()) && rx.test('{{Hardal ID}}') &&
+        !rx.test('z' + id.slice(1)) && !rx.test(id.replace('-', '')) && !rx.test(id + '0'),
+        name + ' accepts UUIDs and GTM variables only');
+    }
+    const readme = fs.readFileSync(path.join(root, dir, 'README.md'), 'utf8');
+    ok(/remove any existing Hardal snippet/i.test(readme), 'README warns against duplicate trackers');
+    ok(!/DEV-\d+|virgo-api|src\/modules\/tracker|Emir|virgo-tracker-bridge/i.test(code + out.NOTES + readme),
+      'no internal references in code, notes or README');
+    const globals = perms.find(p => p.instance.key.publicId === 'access_globals').instance.param[0].value.listItem;
+    ok(globals.some(g => g.mapValue[0].string === 'dataLayer' && g.mapValue[1].boolean), 'can read window.dataLayer');
+    ok(globals.some(g => g.mapValue[0].string === '__hardalConfig' && g.mapValue[1].boolean && g.mapValue[2].boolean),
+      'can read and update window.__hardalConfig during loading');
+    ok(readme.includes('tracker.js') && readme.includes('not live yet') && readme.includes('__hardalConfig'),
+      'README explains the pending tracker update');
     const inj = perms.find((p) => p.instance.key.publicId === 'inject_script');
     const urls = inj.instance.param[0].value.listItem.map((x) => x.string);
-    ok(deepEqual(urls, ['https://analytics.usehardal.com/*']), 'inject_script allows only https://analytics.usehardal.com/*');
+    ok(deepEqual(urls, ['https://analytics.usehardal.com/tracker.js']), 'inject_script allows only https://analytics.usehardal.com/tracker.js');
     ok(code.includes("const TRACKER_URL = 'https://analytics.usehardal.com/tracker.js';"), 'single TRACKER_URL constant');
   } else {
     const rr = perms.find((p) => p.instance.key.publicId === 'read_request');
@@ -182,9 +200,9 @@ if (head) {
 }
 const res = verify('.', isWeb ? 'web' : 'server');
 const want = (p, n) => Array.from({ length: n }, (_, i) => p + '-' + (i + 1));
-const ids = isWeb ? want('W', 9) : want('S', 10);
+const ids = isWeb ? want('W', 19) : want('S', 10);
 const passed = ids.filter((i) => res.results[i] === true);
-console.log('\n' + (isWeb ? 'Web  W-1..W-9 : ' : 'sGTM S-1..S-10: ') + passed.length + '/' + ids.length + ' cases, ' + res.scenarios + ' scenarios' + (passed.length < ids.length ? ' missing/failed: ' + ids.filter((i) => res.results[i] !== true) : ''));
+console.log('\n' + (isWeb ? 'Web  W-1..W-19 : ' : 'sGTM S-1..S-10: ') + passed.length + '/' + ids.length + ' cases, ' + res.scenarios + ' scenarios' + (passed.length < ids.length ? ' missing/failed: ' + ids.filter((i) => res.results[i] !== true) : ''));
 if (passed.length < ids.length) failures++;
 console.log(failures === 0 ? '\nALL CHECKS PASSED (0 failures)' : '\n' + failures + ' FAILURE(S)');
 process.exit(failures === 0 ? 0 : 1);
