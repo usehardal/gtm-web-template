@@ -45,7 +45,7 @@ With *Google Consent Mode v2* the tag reads `analytics_storage` when the Configu
 >
 > Use Preview with *Debug logging* on: the console shows the consent value the tag read.
 
-Other consent sources: *Custom variable* (for CMPs without Consent Mode; only the string `granted` grants consent, while `denied`, `false` and boolean false deny it) and *Site manages consent* (your code calls `hrd.consent`; the template never does). For "no tracking before consent", use GTM's built-in *Additional consent checks* on the Configuration tag.
+Other consent sources: *Custom variable* (for CMPs without Consent Mode; returns `granted`, `denied`, or a boolean `true` or `false`) and *Site manages consent* (your code calls `hrd.consent`; the template never does). For "no tracking before consent", use GTM's built-in *Additional consent checks* on the Configuration tag.
 
 Without a decision, Configuration omits `consent` and the tracker starts with unknown consent. A change during loading updates the startup settings before automatic tracking begins. Repeating Configuration with a decision updates the running tracker. Identify checks consent again before replaying queued calls.
 

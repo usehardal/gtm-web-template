@@ -165,7 +165,7 @@ ___TEMPLATE_PARAMETERS___
                 "name": "consentVariable",
                 "displayName": "Consent variable",
                 "simpleValueType": true,
-                "help": "A variable returning granted, denied or false.",
+                "help": "A variable returning granted, denied, true or false.",
                 "valueValidators": [
                   {
                     "type": "NON_EMPTY"
@@ -1226,7 +1226,7 @@ ___TEMPLATE_PARAMETERS___
             "displayValue": "denied"
           }
         ],
-        "help": "Use with a CMP callback trigger. A variable must return granted, denied or false."
+        "help": "Use with a CMP callback trigger. A variable must return granted, denied, true or false."
       }
     ]
   },
@@ -1511,7 +1511,7 @@ function flushQueue() {
 }
 
 function normConsent(v) {
-  if (v === 'granted') return 'granted';
+  if (v === true || v === 'granted') return 'granted';
   if (v === false || v === 'denied' || v === 'false') return 'denied';
   return undefined;
 }
@@ -2444,12 +2444,21 @@ scenarios:
     runCode({tagType: 'identify', userId: 'later'});
     assertThat(calls).isEqualTo([]);
     assertThat(setWin[setWin.length - 1].value.consent).isUndefined();
-- name: W-14 Only the granted string permits identity from a variable
+- name: W-14 Boolean consent from a custom variable grants then revokes identity
   code: |-
     configData.consentSource = 'variable';
     configData.consentVariable = true;
     runCode(configData);
     runCode({tagType: 'identify', userId: 'user'});
+    assertThat(setWin[0].value.consent).isEqualTo('granted');
+    assertThat(calls).isEqualTo([['hrd.identify', 'user', {}]]);
+    configData.consentVariable = false;
+    runCode(configData);
+    runCode({tagType: 'identify', userId: 'blocked'});
+    assertThat(calls).isEqualTo([['hrd.identify', 'user', {}], ['hrd.consent', 'denied', undefined]]);
+- name: W-14b The string true leaves variable consent unknown
+  code: |-
+    configData.consentSource = 'variable';
     configData.consentVariable = 'true';
     runCode(configData);
     runCode({tagType: 'identify', userId: 'user'});
