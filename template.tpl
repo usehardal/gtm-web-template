@@ -1532,18 +1532,19 @@ function runConfiguration() {
   setInWindow('__hardalConfig', config, true);
   debug('window.__hardalConfig written; loading ' + TRACKER_URL);
 
+  if (source === 'gcm' && templateStorage.getItem('hrdListener') !== true) {
+    templateStorage.setItem('hrdListener', true);
+    addConsentListener('analytics_storage', function (type, granted) {
+      const s = granted ? 'granted' : 'denied';
+      debug('Consent Mode analytics_storage changed', s);
+      send('consent', [s]);
+    });
+  }
+
   injectScript(TRACKER_URL, function () {
     templateStorage.setItem('hrdReady', true);
     debug('tracker.js loaded');
     flushQueue();
-    if (source === 'gcm' && templateStorage.getItem('hrdListener') !== true) {
-      templateStorage.setItem('hrdListener', true);
-      addConsentListener('analytics_storage', function (type, granted) {
-        const s = granted ? 'granted' : 'denied';
-        debug('Consent Mode analytics_storage changed', s);
-        callInWindow('hrd.consent', s);
-      });
-    }
     data.gtmOnSuccess();
   }, function () {
     debug('failed to load ' + TRACKER_URL);
@@ -1631,7 +1632,7 @@ function runIdentify() {
 }
 
 function runConsentUpdate() {
-  const status = data.consentStatus || 'gcm';
+  const status = isSet(data.consentStatus) ? data.consentStatus : 'gcm';
   const s = status === 'gcm' ? consentFromMode() : normConsent(status);
   if (!s) {
     debug('consent update skipped: unrecognised value', status);
@@ -2206,6 +2207,28 @@ scenarios:
     consentListener('analytics_storage', true);
     consentListener('analytics_storage', false);
     assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined], ['hrd.consent', 'denied', undefined]]);
+- name: W-7b Consent change while tracker.js is loading is delivered after load
+  code: |-
+    injectMode = 'pending';
+    consentGranted = true;
+    runCode(configData);
+    assertThat(listenerCount).isEqualTo(1);
+    assertThat(calls.length).isEqualTo(0);
+    consentListener('analytics_storage', false);
+    assertThat(calls.length).isEqualTo(0);
+    pendingOk();
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
+- name: W-7c Consent update keeps a boolean false CMP value as denied
+  code: |-
+    configData.consentSource = 'variable';
+    configData.consentVariable = true;
+    runCode(configData);
+    consentGranted = true;
+    runCode({tagType: 'consent', consentStatus: false});
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
+    assertThat(store.hrdConsentValue).isEqualTo('denied');
+    runCode({tagType: 'identify', userId: 'USR_1'});
+    assertThat(calls.length).isEqualTo(1);
 - name: W-8 Identify does not call hrd.identify unless consent is granted
   code: |-
     consentGranted = false;
