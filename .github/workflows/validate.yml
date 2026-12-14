@@ -1,0 +1,22 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install js-yaml
+        run: npm install --no-save --no-package-lock --prefix .github/scripts js-yaml@4.1.0
+      - name: Validate template.tpl and metadata.yaml, run template tests
+        run: node .github/scripts/validate.mjs
