@@ -1534,6 +1534,10 @@ function runConfiguration() {
   templateStorage.setItem('hrdConsentSource', source);
   if (source === 'variable') templateStorage.setItem('hrdConsentValue', consent);
   debug('consent read at Configuration (' + source + ')', consent || 'unknown');
+  if (isSet(consent) && isSet(templateStorage.getItem(PENDING_CONSENT_KEY))) {
+    templateStorage.removeItem(PENDING_CONSENT_KEY);
+    debug('Configuration cleared earlier pending consent');
+  }
 
   // Same settings tracker.js reads from data-* attributes today:
   // data-tenant-id, data-source-id, data-host-url, data-collect-endpoint, data-auto-track, data-spa, data-consent.
@@ -2277,6 +2281,33 @@ scenarios:
       assertThat(calls[i + 1]).isEqualTo(['hrd.track', 'custom_' + i, {}]);
     }
     assertThat(store.hrdPendingConsent).isUndefined();
+- name: W-7f Configuration denial supersedes an earlier grant
+  code: |-
+    injectMode = 'pending';
+    runCode({tagType: 'consent', consentStatus: 'granted'});
+    assertThat(store.hrdPendingConsent).isEqualTo('granted');
+    configData.consentSource = 'variable';
+    configData.consentVariable = false;
+    runCode(configData);
+    assertThat(setWin[0].key).isEqualTo('__hardalConfig');
+    assertThat(setWin[0].value.consent).isEqualTo('denied');
+    assertThat(store.hrdPendingConsent).isUndefined();
+    pendingOk();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdConsentValue).isEqualTo('denied');
+- name: W-7g A consent update after Configuration is applied once after load
+  code: |-
+    injectMode = 'pending';
+    runCode({tagType: 'consent', consentStatus: 'granted'});
+    configData.consentSource = 'variable';
+    configData.consentVariable = false;
+    runCode(configData);
+    assertThat(store.hrdPendingConsent).isUndefined();
+    runCode({tagType: 'consent', consentStatus: 'granted'});
+    assertThat(store.hrdPendingConsent).isEqualTo('granted');
+    assertThat(calls).isEqualTo([]);
+    pendingOk();
+    assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined]]);
 - name: W-8 Identify does not call hrd.identify unless consent is granted
   code: |-
     consentGranted = false;
