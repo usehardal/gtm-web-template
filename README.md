@@ -1,8 +1,20 @@
+<p align="center">
+  <a href="https://usehardal.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://imge.usehardal.com/cdn/logo/new/svg/hnav0hronsb1fttdnmph.svg?raw=1">
+      <source media="(prefers-color-scheme: light)" srcset="https://imge.usehardal.com/cdn/logo/new/svg/ptlior6hfvknmblekenh.svg?raw=1">
+      <img src="https://imge.usehardal.com/cdn/logo/new/svg/ptlior6hfvknmblekenh.svg?raw=1" alt="Hardal" width="180">
+    </picture>
+  </a>
+</p>
+
 # Hardal Analytics — Google Tag Manager web template
 
 Official Google Tag Manager (web container) template for [Hardal](https://usehardal.com): privacy-first, first-party analytics. It loads the Hardal tracker, sends every Hardal standard ecommerce and lead event from your GA4 dataLayer, and follows Google Consent Mode v2.
 
 > **Status: pre-release.** This template requires a `tracker.js` update that reads `window.__hardalConfig`. That update is not live yet. Until the template is in the Community Template Gallery, import `template.tpl` in GTM via **Templates → Tag Templates → New → ⋮ → Import**. Configuration fails if `tracker.js` loads without initializing `window.hrd`.
+
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 ## How it works
 
@@ -101,3 +113,9 @@ node .github/scripts/validate.mjs
 ## License
 
 Apache 2.0 — see [LICENSE](LICENSE).
+
+## Links
+
+- [Hardal documentation](https://docs.usehardal.com)
+- [Hardal website](https://usehardal.com)
+- [Report an issue](https://github.com/usehardal/gtm-web-template/issues)
