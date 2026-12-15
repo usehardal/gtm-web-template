@@ -51,7 +51,7 @@ Version 1 does not support `refund`. The tag skips it from any source, including
 
 ## Consent (read this)
 
-Consent starts unknown. If Consent update fires before the tracker loads, the latest decision is included in its startup settings. Events still send while consent is unknown or denied. To block tracking until consent, use GTM’s *Additional consent checks* on Configuration.
+Consent starts unknown. If Consent update fires before the tracker loads, the latest decision is included in its startup settings. Events still send while consent is unknown or denied. GTM’s *Additional consent checks* run when Configuration fires. If blocked, Configuration won’t fire automatically on a later grant. Queued events wait for initialization and are lost on page unload.
 
 Existing Configuration tags ignore saved Consent source settings.
 

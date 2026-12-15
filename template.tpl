@@ -1178,7 +1178,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "consentVariable",
         "displayName": "Consent variable",
         "simpleValueType": true,
-        "help": "Use granted, denied or a boolean. Text 'false' also denies.",
+        "help": "Use granted, denied or a boolean. Text 'false' denies. Other values keep prior consent.",
         "enablingConditions": [
           {
             "paramName": "consentStatus",
@@ -1535,26 +1535,16 @@ function runEvent() {
   const source = data.eventSource || 'dataLayer';
   const keepUnknown = data.keepUnknownItemFields !== false;
   const params = {};
-  let incomingName;
+  const incomingName = copyFromDataLayer('event', 1);
+  const incomingRefund = incomingName === 'refund';
   let name;
   if (source === 'dataLayer' || source === 'variable') {
     const message = source === 'dataLayer' ? currentMessage(uid) : {};
     const ecommerce = source === 'dataLayer' ? message.ecommerce : data.ecommerceVariable;
-    incomingName = copyFromDataLayer('event', 1);
     name = data.eventNameMode === 'override' ? data.eventNameOverride : incomingName;
-    if (getType(ecommerce) === 'object') {
-      pick(ecommerce, params, EVENT_KEYS);
-    } else {
-      debug('no GA4 ecommerce object found for this event');
-    }
-    if (source === 'dataLayer') {
-      TOP_LEVEL_KEYS.forEach(function (k) {
-        if (params[k] === undefined) {
-          const v = message[k];
-          if (isSet(v)) params[k] = v;
-        }
-      });
-    }
+    if (source === 'dataLayer') pick(message, params, TOP_LEVEL_KEYS);
+    pick(ecommerce, params, EVENT_KEYS);
+    if (getType(ecommerce) !== 'object') debug('no GA4 ecommerce object found for this event');
   } else if (source === 'form') {
     name = data.standardEvent;
     FORM_MAP.forEach(function (pair) {
@@ -1562,13 +1552,13 @@ function runEvent() {
     });
   } else {
     name = data.customEventName;
-    if (STANDARD_EVENTS.indexOf(name) !== -1) {
+    if (!incomingRefund && STANDARD_EVENTS.indexOf(name) !== -1) {
       debug('custom event name must not reuse a standard event name');
       return data.gtmOnFailure();
     }
   }
   if (isSet(name)) name = makeString(name);
-  if (incomingName === 'refund' || name === 'refund') {
+  if (incomingRefund || name === 'refund') {
     debug('refund skipped: unsupported in v1');
     return data.gtmOnSuccess();
   }
@@ -2159,6 +2149,35 @@ scenarios:
   code: |-
     dl = {event: 'purchase', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 9};
     runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'refund', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3i Incoming refund skips form with purchase output
+  code: |-
+    dl = {event: 'refund'};
+    runCode({tagType: 'event', eventSource: 'form', standardEvent: 'purchase', formTransactionId: 'T-1001', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3j Incoming refund skips custom with order_paid output
+  code: |-
+    store.hrdReady = true;
+    windowHrd = {};
+    dl = {event: 'refund'};
+    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'order_paid', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3k Incoming refund skips custom with purchase output
+  code: |-
+    dl = {event: 'refund'};
+    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'purchase', debug: true});
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
     assertThat(calls).isEqualTo([]);
