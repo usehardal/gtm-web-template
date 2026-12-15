@@ -1743,7 +1743,7 @@ ___WEB_PERMISSIONS___
                   },
                   {
                     "type": 8,
-                    "boolean": false
+                    "boolean": true
                   },
                   {
                     "type": 8,
@@ -2066,7 +2066,7 @@ scenarios:
     runCode(configData);
     assertThat(setWin[1].value.autoTrack).isEqualTo('true');
     assertThat(setWin[1].value.spa).isEqualTo('false');
-- name: W-2 Events fired before tracker.js loads are queued (max 100, FIFO) and flushed on load
+- name: W-2 Events fired before tracker loads are queued (max 100, FIFO) and flushed on load
   code: |-
     injectMode = 'pending';
     for (let i = 0; i < 101; i++) {
@@ -2212,7 +2212,7 @@ scenarios:
     assertThat(calls).isEqualTo([]);
     assertThat(store.hrdQueue).isUndefined();
     assertThat(logged('refund skipped')).isTrue();
-- name: W-5 Invalid value and currency are dropped at runtime; valid ones are kept and uppercased
+- name: W-5 Invalid value and currency are dropped at runtime, valid ones are kept and uppercased
   code: |-
     runCode(configData);
     const form = function (uid, value, currency) {
@@ -2230,7 +2230,7 @@ scenarios:
     assertThat(calls[3]).isEqualTo(['hrd.track', 'add_to_cart', {currency: 'TRY'}]);
     assertThat(logged('invalid value dropped')).isTrue();
     assertThat(logged('invalid currency dropped')).isTrue();
-- name: W-6 The same gtm.uniqueEventId firing twice is sent once
+- name: W-6 The same GTM uniqueEventId firing twice is sent once
   code: |-
     runCode(configData);
     dl = {event: 'purchase', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 42};
@@ -2251,7 +2251,7 @@ scenarios:
     runCode({tagType: 'identify', userId: 'allowed'});
     assertThat(modeReads).isEqualTo(['analytics_storage', 'analytics_storage']);
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined], ['hrd.consent', 'granted', undefined], ['hrd.identify', 'allowed', {}]]);
-- name: W-7b Consent change while tracker.js is loading is delivered after load
+- name: W-7b Consent change while tracker is loading is delivered after load
   code: |-
     injectMode = 'pending';
     runCode(configData);
@@ -2324,7 +2324,7 @@ scenarios:
     assertThat(calls).isEqualTo([]);
     pendingOk();
     assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined]]);
-- name: W-8 Identify does not call hrd.identify unless consent is granted
+- name: W-8 Identify does not call hrd identify unless consent is granted
   code: |-
     runCode(configData);
     const idData = {tagType: 'identify', userId: 'USR_1', userTraits: [{trait: 'email', value: 'a@example.com'}], debug: true};
@@ -2344,7 +2344,7 @@ scenarios:
     dl = {event: 'add_to_cart'};
     runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: {value: 12}, eventNameMode: 'inherit', debug: true});
     assertThat(logs).isEqualTo([['[Hardal] sent hrd.identify', undefined], ['[Hardal] sent hrd.track', undefined]]);
-- name: W-9 tracker.js load failure calls gtmOnFailure
+- name: W-9 tracker load failure calls gtmOnFailure
   code: |-
     injectMode = 'fail';
     runCode(configData);
