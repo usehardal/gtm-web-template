@@ -59,7 +59,7 @@ ___TEMPLATE_PARAMETERS___
         "displayValue": "Consent update"
       }
     ],
-    "help": "Add one Configuration tag on All Pages. Event, Identify and Consent update tags use it; calls fired before tracker.js loads are queued and sent when it loads."
+    "help": "Add one Configuration tag on All Pages. Event, Identify and Consent update tags use it; calls fired before tracker.js loads are queued and sent when it loads. Send each event through either web or server GTM. Hardal counts it twice if you use both."
   },
   {
     "type": "GROUP",
@@ -143,42 +143,6 @@ ___TEMPLATE_PARAMETERS___
         "simpleValueType": true,
         "defaultValue": true,
         "help": "tracker.js follows history and hash changes and skips repeated URLs. Do not add a History Change page_view tag."
-      },
-      {
-        "type": "RADIO",
-        "name": "consentSource",
-        "displayName": "Consent source",
-        "simpleValueType": true,
-        "defaultValue": "gcm",
-        "radioItems": [
-          {
-            "value": "gcm",
-            "displayValue": "Google Consent Mode v2 (analytics_storage)",
-            "help": "Your CMP must set Consent Mode defaults before this tag fires. Never enable \"always fire\" on Hardal tags: an unset consent type reads as granted."
-          },
-          {
-            "value": "variable",
-            "displayValue": "Custom variable",
-            "subParams": [
-              {
-                "type": "TEXT",
-                "name": "consentVariable",
-                "displayName": "Consent variable",
-                "simpleValueType": true,
-                "help": "A variable returning granted, denied, true or false.",
-                "valueValidators": [
-                  {
-                    "type": "NON_EMPTY"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "value": "site",
-            "displayValue": "Site manages consent (site code calls hrd.consent)"
-          }
-        ]
       },
       {
         "type": "GROUP",
@@ -1113,7 +1077,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "LABEL",
         "name": "identifyLabel",
-        "displayName": "Runs only when consent is granted. Fire it after the Configuration tag (for example on login or sign-up)."
+        "displayName": "Runs only when the latest Consent update granted consent. Fire it after the Configuration tag (for example on login or sign-up)."
       },
       {
         "type": "TEXT",
@@ -1209,7 +1173,7 @@ ___TEMPLATE_PARAMETERS___
         "type": "SELECT",
         "name": "consentStatus",
         "displayName": "Consent status",
-        "macrosInSelect": true,
+        "macrosInSelect": false,
         "simpleValueType": true,
         "defaultValue": "gcm",
         "selectItems": [
@@ -1224,9 +1188,27 @@ ___TEMPLATE_PARAMETERS___
           {
             "value": "denied",
             "displayValue": "denied"
+          },
+          {
+            "value": "variable",
+            "displayValue": "From variable"
           }
         ],
-        "help": "Use with a CMP callback trigger. A variable must return granted, denied, true or false."
+        "help": "Only Consent update sets consent. Fire it on your consent tool’s (CMP’s) consent-ready or consent-update trigger. Avoid All Pages because Google reports unset consent as granted."
+      },
+      {
+        "type": "TEXT",
+        "name": "consentVariable",
+        "displayName": "Consent variable",
+        "simpleValueType": true,
+        "help": "Return granted, denied or a boolean (true or false). The string 'false' also denies consent. Other values leave consent unchanged.",
+        "enablingConditions": [
+          {
+            "paramName": "consentStatus",
+            "paramValue": "variable",
+            "type": "EQUALS"
+          }
+        ]
       }
     ]
   },
@@ -1249,7 +1231,6 @@ const copyFromWindow = require('copyFromWindow');
 const callInWindow = require('callInWindow');
 const copyFromDataLayer = require('copyFromDataLayer');
 const isConsentGranted = require('isConsentGranted');
-const addConsentListener = require('addConsentListener');
 const templateStorage = require('templateStorage');
 const makeNumber = require('makeNumber');
 const makeInteger = require('makeInteger');
@@ -1460,15 +1441,6 @@ function invoke(method, args) {
   callInWindow('hrd.' + method, args[0], args[1]);
 }
 
-function updateLoadingConsent(consent) {
-  if (!templateStorage.getItem('hrdConsentSource') || trackerReady()) return;
-  const config = copyFromWindow('__hardalConfig');
-  if (!config) return;
-  if (consent) config.consent = consent;
-  else Object.delete(config, 'consent');
-  setInWindow('__hardalConfig', config, true);
-}
-
 function send(method, args) {
   if (trackerReady()) {
     invoke(method, args);
@@ -1476,8 +1448,12 @@ function send(method, args) {
     return true;
   }
   if (method === 'consent') {
-    updateLoadingConsent(args[0]);
     templateStorage.setItem(PENDING_CONSENT_KEY, args[0]);
+    const config = templateStorage.getItem('hrdLoadingConfig');
+    if (config) {
+      config.consent = args[0];
+      setInWindow('__hardalConfig', config, true);
+    }
     debug('tracker not loaded yet, saved pending consent');
     return true;
   }
@@ -1512,29 +1488,12 @@ function flushQueue() {
 
 function normConsent(v) {
   if (v === true || v === 'granted') return 'granted';
-  if (v === false || v === 'denied' || v === 'false') return 'denied';
+  if (v === false || v === 'false' || v === 'denied') return 'denied';
   return undefined;
-}
-
-function consentFromMode() {
-  const granted = isConsentGranted('analytics_storage');
-  return granted === true ? 'granted' : normConsent(granted);
 }
 
 function currentConsent() {
-  const source = templateStorage.getItem('hrdConsentSource');
-  if (source === 'gcm') {
-    const update = templateStorage.getItem('hrdConsentValue');
-    if (update && update !== 'granted') return update;
-    return consentFromMode();
-  }
-  if (source === 'variable') return templateStorage.getItem('hrdConsentValue');
-  if (source === 'site' && trackerReady()) {
-    // hrd.consentStatus() returns { success, data: { consent: 'granted' | 'denied' | 'unknown' } }.
-    const st = callInWindow('hrd.consentStatus');
-    return st && st.data ? st.data.consent : undefined;
-  }
-  return undefined;
+  return templateStorage.getItem('hrdConsentValue');
 }
 
 function stripSlash(s) {
@@ -1548,23 +1507,8 @@ function runConfiguration() {
     debug('Configuration needs Tenant ID, Source ID and Tracking domain');
     return data.gtmOnFailure();
   }
-  const source = data.consentSource;
-  let consent;
-  const keepDenial = source === 'gcm' && templateStorage.getItem('hrdConsentSource') === 'gcm' &&
-    templateStorage.getItem('hrdConsentValue') === 'denied';
-  if (source === 'gcm') consent = keepDenial ? 'denied' : consentFromMode();
-  if (source === 'variable') consent = normConsent(data.consentVariable) || templateStorage.getItem(PENDING_CONSENT_KEY);
-  templateStorage.setItem('hrdConsentSource', source);
-  if (keepDenial || (source === 'variable' && consent)) templateStorage.setItem('hrdConsentValue', consent);
-  else templateStorage.removeItem('hrdConsentValue');
-  debug('consent read at Configuration (' + source + ')', consent || 'unknown');
-  if (isSet(consent) && isSet(templateStorage.getItem(PENDING_CONSENT_KEY))) {
-    templateStorage.removeItem(PENDING_CONSENT_KEY);
-    debug('Configuration cleared earlier pending consent');
-  }
-
   // Same settings tracker.js reads from data-* attributes today:
-  // data-tenant-id, data-source-id, data-host-url, data-collect-endpoint, data-auto-track, data-spa, data-consent.
+  // data-tenant-id, data-source-id, data-host-url, data-collect-endpoint, data-auto-track, data-spa.
   const config = {
     tenantId: makeString(data.tenantId),
     sourceId: makeString(data.sourceId),
@@ -1573,25 +1517,14 @@ function runConfiguration() {
     autoTrack: makeString(data.autoTrack !== false),
     spa: makeString(data.spa !== false)
   };
-  if (consent) config.consent = consent;
+  const pendingConsent = templateStorage.getItem(PENDING_CONSENT_KEY);
+  if (isSet(pendingConsent)) config.consent = pendingConsent;
+  templateStorage.setItem('hrdLoadingConfig', config);
   setInWindow('__hardalConfig', config, true);
   debug('window.__hardalConfig written; loading ' + TRACKER_URL);
 
-  if (source === 'gcm' && templateStorage.getItem('hrdListener') !== true) {
-    templateStorage.setItem('hrdListener', true);
-    addConsentListener('analytics_storage', function (type, granted) {
-      if (templateStorage.getItem('hrdConsentSource') !== 'gcm') return;
-      const s = granted ? 'granted' : 'denied';
-      templateStorage.setItem('hrdConsentValue', s);
-      debug('Consent Mode analytics_storage changed', s);
-      send('consent', [s]);
-    });
-  }
-
-  // Cached script injections do not re-read the configuration.
-  if (consent && trackerReady()) invoke('consent', [consent]);
-
   injectScript(TRACKER_URL, function () {
+    templateStorage.removeItem('hrdLoadingConfig');
     if (!copyFromWindow('hrd')) {
       templateStorage.setItem('hrdReady', false);
       log('[Hardal] tracker.js loaded but window.hrd is missing');
@@ -1602,6 +1535,7 @@ function runConfiguration() {
     flushQueue();
     data.gtmOnSuccess();
   }, function () {
+    templateStorage.removeItem('hrdLoadingConfig');
     debug('failed to load ' + TRACKER_URL);
     data.gtmOnFailure();
   }, 'hardal-tracker');
@@ -1705,13 +1639,13 @@ function runIdentify() {
 
 function runConsentUpdate() {
   const status = data.consentStatus;
-  const s = status === 'gcm' ? consentFromMode() : normConsent(status);
+  let value = status;
+  if (status === 'gcm') value = isConsentGranted('analytics_storage');
+  if (status === 'variable') value = data.consentVariable;
+  const s = normConsent(value);
   if (!s) {
-    templateStorage.setItem('hrdConsentValue', 'unknown');
-    templateStorage.removeItem(PENDING_CONSENT_KEY);
-    updateLoadingConsent(undefined);
     debug('consent update skipped: unrecognised value');
-    return data.gtmOnFailure();
+    return data.gtmOnSuccess();
   }
   templateStorage.setItem('hrdConsentValue', s);
   send('consent', [s]);
@@ -1836,7 +1770,7 @@ ___WEB_PERMISSIONS___
                   },
                   {
                     "type": 8,
-                    "boolean": true
+                    "boolean": false
                   },
                   {
                     "type": 8,
@@ -2003,45 +1937,6 @@ ___WEB_PERMISSIONS___
                     "boolean": true
                   }
                 ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "key"
-                  },
-                  {
-                    "type": 1,
-                    "string": "read"
-                  },
-                  {
-                    "type": 1,
-                    "string": "write"
-                  },
-                  {
-                    "type": 1,
-                    "string": "execute"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "hrd.consentStatus"
-                  },
-                  {
-                    "type": 8,
-                    "boolean": false
-                  },
-                  {
-                    "type": 8,
-                    "boolean": false
-                  },
-                  {
-                    "type": 8,
-                    "boolean": true
-                  }
-                ]
               }
             ]
           }
@@ -2180,8 +2075,7 @@ scenarios:
       hostUrl: 'https://analytics.example.com',
       collectEndpoint: '/collect/',
       autoTrack: 'true',
-      spa: 'true',
-      consent: 'granted'
+      spa: 'true'
     });
     assertThat(injected.length).isEqualTo(1);
     assertThat(injected[0]).isEqualTo('https://analytics.usehardal.com/tracker.js');
@@ -2277,39 +2171,34 @@ scenarios:
     runCode(ev);
     runCode(ev);
     assertThat(calls.length).isEqualTo(1);
-- name: W-7 Consent Mode is read into the bridge and every change calls hrd.consent
+- name: W-7 Consent Mode is read only when Consent update fires
   code: |-
+    runCode(configData);
+    assertThat(modeReads).isEqualTo([]);
     consentGranted = false;
-    runCode(configData);
-    assertThat(setWin[0].value.consent).isEqualTo('denied');
+    runCode({tagType: 'consent', consentStatus: 'gcm'});
     consentGranted = true;
-    runCode(configData);
-    assertThat(setWin[1].value.consent).isEqualTo('granted');
-    assertThat(listenerCount).isEqualTo(1);
-    assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined]]);
-    calls = [];
-    consentListener('analytics_storage', true);
-    consentListener('analytics_storage', false);
-    assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined], ['hrd.consent', 'denied', undefined]]);
+    runCode({tagType: 'identify', userId: 'blocked'});
+    runCode({tagType: 'consent', consentStatus: 'gcm'});
+    consentGranted = false;
+    runCode({tagType: 'identify', userId: 'allowed'});
+    assertThat(modeReads).isEqualTo(['analytics_storage', 'analytics_storage']);
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined], ['hrd.consent', 'granted', undefined], ['hrd.identify', 'allowed', {}]]);
 - name: W-7b Consent change while tracker.js is loading is delivered after load
   code: |-
     injectMode = 'pending';
-    consentGranted = true;
     runCode(configData);
-    assertThat(listenerCount).isEqualTo(1);
-    assertThat(calls.length).isEqualTo(0);
-    consentListener('analytics_storage', false);
+    assertThat(setWin[0].value.consent).isUndefined();
+    runCode({tagType: 'consent', consentStatus: 'denied'});
+    assertThat(setWin.length).isEqualTo(2);
+    assertThat(setWin[1].key).isEqualTo('__hardalConfig');
     assertThat(setWin[1].value.consent).isEqualTo('denied');
-    assertThat(setWin[1].value.tenantId).isEqualTo(configData.tenantId);
     assertThat(calls.length).isEqualTo(0);
     pendingOk();
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
 - name: W-7c Consent update keeps a boolean false CMP value as denied
   code: |-
-    configData.consentSource = 'variable';
-    configData.consentVariable = true;
     runCode(configData);
-    consentGranted = true;
     runCode({tagType: 'consent', consentStatus: false});
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
     assertThat(store.hrdConsentValue).isEqualTo('denied');
@@ -2318,12 +2207,11 @@ scenarios:
 - name: W-7d Identify queued during load is dropped when consent is revoked before load
   code: |-
     injectMode = 'pending';
-    consentGranted = true;
+    runCode({tagType: 'consent', consentStatus: 'granted'});
     runCode(configData);
     runCode({tagType: 'identify', userId: 'USR_1', debug: true});
     assertThat(store.hrdQueue[0].method).isEqualTo('identify');
-    consentGranted = false;
-    consentListener('analytics_storage', false);
+    runCode({tagType: 'consent', consentStatus: 'denied'});
     pendingOk();
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
     assertThat(logged('queued identify dropped: consent not granted')).isTrue();
@@ -2335,8 +2223,7 @@ scenarios:
       dl['gtm.uniqueEventId'] = 100 + i;
       runCode({tagType: 'event', eventSource: 'custom', customEventName: 'custom_' + i});
     }
-    consentGranted = false;
-    consentListener('analytics_storage', false);
+    runCode({tagType: 'consent', consentStatus: 'denied'});
     pendingOk();
     assertThat(calls[0]).isEqualTo(['hrd.consent', 'denied', undefined]);
     assertThat(calls.length).isEqualTo(101);
@@ -2344,7 +2231,7 @@ scenarios:
       assertThat(calls[i + 1]).isEqualTo(['hrd.track', 'custom_' + i, {}]);
     }
     assertThat(store.hrdPendingConsent).isUndefined();
-- name: W-7f Configuration denial supersedes an earlier grant
+- name: W-7f Configuration ignores a saved variable and preserves an earlier grant
   code: |-
     injectMode = 'pending';
     runCode({tagType: 'consent', consentStatus: 'granted'});
@@ -2353,38 +2240,37 @@ scenarios:
     configData.consentVariable = false;
     runCode(configData);
     assertThat(setWin[0].key).isEqualTo('__hardalConfig');
-    assertThat(setWin[0].value.consent).isEqualTo('denied');
-    assertThat(store.hrdPendingConsent).isUndefined();
+    assertThat(setWin[0].value.consent).isEqualTo('granted');
+    assertThat(store.hrdPendingConsent).isEqualTo('granted');
     pendingOk();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdConsentValue).isEqualTo('denied');
+    assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined]]);
+    assertThat(store.hrdConsentValue).isEqualTo('granted');
 - name: W-7g A consent update after Configuration is applied once after load
   code: |-
     injectMode = 'pending';
-    runCode({tagType: 'consent', consentStatus: 'granted'});
-    configData.consentSource = 'variable';
-    configData.consentVariable = false;
+    runCode({tagType: 'consent', consentStatus: 'denied'});
     runCode(configData);
-    assertThat(store.hrdPendingConsent).isUndefined();
+    assertThat(setWin[0].value.consent).isEqualTo('denied');
     runCode({tagType: 'consent', consentStatus: 'granted'});
+    assertThat(setWin[1].value.consent).isEqualTo('granted');
     assertThat(store.hrdPendingConsent).isEqualTo('granted');
     assertThat(calls).isEqualTo([]);
     pendingOk();
     assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined]]);
 - name: W-8 Identify does not call hrd.identify unless consent is granted
   code: |-
-    consentGranted = false;
     runCode(configData);
     const idData = {tagType: 'identify', userId: 'USR_1', userTraits: [{trait: 'email', value: 'a@example.com'}], debug: true};
     runCode(idData);
     assertThat(calls.length).isEqualTo(0);
     assertThat(logged('identify skipped: consent not granted')).isTrue();
-    consentGranted = true;
+    runCode({tagType: 'consent', consentStatus: 'granted'});
     runCode(idData);
-    assertThat(calls).isEqualTo([['hrd.identify', 'USR_1', {email: 'a@example.com'}]]);
+    assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined], ['hrd.identify', 'USR_1', {email: 'a@example.com'}]]);
 - name: W-8b Debug logs contain only method and status messages
   code: |-
     runCode(configData);
+    runCode({tagType: 'consent', consentStatus: 'granted'});
     mock('logToConsole', function (message, value) { logs.push([message, value]); });
     logs = [];
     runCode({tagType: 'identify', userId: 'USR_1', userTraits: [{trait: 'email', value: 'a@example.com'}], debug: true});
@@ -2427,110 +2313,123 @@ scenarios:
     runCode({tagType: 'event'});
     assertApi('gtmOnFailure').wasCalled();
     assertThat(store.hrdQueue).isUndefined();
-- name: W-12 Missing Consent Mode result leaves consent unset
+- name: W-12 Missing Consent Mode result leaves consent unknown
   code: |-
     consentGranted = undefined;
     runCode(configData);
-    assertThat(setWin[0].value.consent).isUndefined();
-- name: W-13 An empty CMP update cannot grant or replay identity
+    runCode({tagType: 'consent', consentStatus: 'gcm'});
+    runCode({tagType: 'identify', userId: 'blocked'});
+    assertThat(calls).isEqualTo([]);
+- name: W-13 Empty legacy status preserves a pending grant and queued Identify
   code: |-
     injectMode = 'pending';
-    configData.consentSource = 'variable';
-    configData.consentVariable = 'granted';
     runCode(configData);
+    runCode({tagType: 'consent', consentStatus: 'granted'});
     runCode({tagType: 'identify', userId: 'queued'});
     runCode({tagType: 'consent', consentStatus: ''});
     pendingOk();
-    runCode({tagType: 'identify', userId: 'later'});
-    assertThat(calls).isEqualTo([]);
-    assertThat(setWin[setWin.length - 1].value.consent).isUndefined();
-- name: W-14 Boolean consent from a custom variable grants then revokes identity
+    assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined], ['hrd.identify', 'queued', {}]]);
+- name: W-14 From variable grants and revokes identity with booleans and strings
   code: |-
-    configData.consentSource = 'variable';
-    configData.consentVariable = true;
     runCode(configData);
-    runCode({tagType: 'identify', userId: 'user'});
-    assertThat(setWin[0].value.consent).isEqualTo('granted');
-    assertThat(calls).isEqualTo([['hrd.identify', 'user', {}]]);
-    configData.consentVariable = false;
+    const values = [true, false, 'granted', 'denied', 'false'];
+    for (let i = 0; i < values.length; i++) {
+      calls = [];
+      runCode({tagType: 'consent', consentStatus: 'variable', consentVariable: values[i]});
+      runCode({tagType: 'identify', userId: 'user'});
+      if (i === 0 || i === 2) {
+        assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined], ['hrd.identify', 'user', {}]]);
+      } else {
+        assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
+      }
+    }
+- name: W-14b Invalid variables and legacy statuses never grant consent
+  code: |-
     runCode(configData);
+    const values = ['', undefined, 'unknown', 'unexpected', 'true'];
+    for (let i = 0; i < values.length; i++) {
+      runCode({tagType: 'consent', consentStatus: 'variable', consentVariable: values[i], debug: true});
+      runCode({tagType: 'consent', consentStatus: values[i]});
+      runCode({tagType: 'identify', userId: 'blocked'});
+      assertThat(store.hrdConsentValue).isUndefined();
+    }
+    assertThat(logged('consent update skipped')).isTrue();
+    assertThat(calls).isEqualTo([]);
+- name: W-15 Invalid variable values preserve the latest decision
+  code: |-
+    runCode(configData);
+    const decisions = ['granted', 'denied'];
+    const values = ['', undefined, 'unknown', 'unexpected', 'true'];
+    for (let i = 0; i < decisions.length; i++) {
+      runCode({tagType: 'consent', consentStatus: decisions[i]});
+      for (let j = 0; j < values.length; j++) {
+        runCode({tagType: 'consent', consentStatus: 'variable', consentVariable: values[j]});
+        assertThat(store.hrdConsentValue).isEqualTo(decisions[i]);
+      }
+    }
+    assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined], ['hrd.consent', 'denied', undefined]]);
+- name: W-15b Repeated Configuration preserves revocation until a new grant
+  code: |-
+    runCode(configData);
+    runCode({tagType: 'consent', consentStatus: 'denied'});
+    runCode(configData);
+    assertThat(setWin[1].value.consent).isUndefined();
     runCode({tagType: 'identify', userId: 'blocked'});
-    assertThat(calls).isEqualTo([['hrd.identify', 'user', {}], ['hrd.consent', 'denied', undefined]]);
-- name: W-14b The string true leaves variable consent unknown
+    runCode({tagType: 'consent', consentStatus: 'granted'});
+    runCode({tagType: 'identify', userId: 'allowed'});
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined], ['hrd.consent', 'granted', undefined], ['hrd.identify', 'allowed', {}]]);
+- name: W-15c First Configuration preserves an earlier denial
   code: |-
-    configData.consentSource = 'variable';
-    configData.consentVariable = 'true';
+    runCode({tagType: 'consent', consentStatus: 'denied'});
     runCode(configData);
-    runCode({tagType: 'identify', userId: 'user'});
-    assertThat(calls).isEqualTo([]);
-    assertThat(setWin[0].value.consent).isUndefined();
-- name: W-15 Explicit revocation overrides a still granted Consent Mode reading
+    assertThat(setWin[0].value.consent).isEqualTo('denied');
+    runCode({tagType: 'identify', userId: 'blocked'});
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
+- name: W-15d String false revokes consent before Identify replay
   code: |-
     injectMode = 'pending';
     runCode(configData);
+    runCode({tagType: 'consent', consentStatus: 'granted'});
     runCode({tagType: 'identify', userId: 'queued'});
-    runCode({tagType: 'consent', consentStatus: 'denied'});
-    assertThat(setWin[1].value.consent).isEqualTo('denied');
+    assertThat(store.hrdQueue[0].method).isEqualTo('identify');
+    runCode({tagType: 'consent', consentStatus: 'variable', consentVariable: 'false'});
     pendingOk();
-    runCode({tagType: 'identify', userId: 'later'});
-    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
-- name: W-15b Repeated Configuration respects revocation until Consent Mode changes
-  code: |-
-    runCode(configData);
-    runCode({tagType: 'consent', consentStatus: 'denied'});
-    runCode(configData);
-    assertThat(setWin[1].value.consent).isEqualTo('denied');
     runCode({tagType: 'identify', userId: 'blocked'});
-    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined], ['hrd.consent', 'denied', undefined]]);
-    consentListener('analytics_storage', true);
-    runCode({tagType: 'identify', userId: 'allowed'});
-    assertThat(calls[3]).isEqualTo(['hrd.identify', 'allowed', {}]);
-- name: W-15c First Configuration supersedes an earlier denial with current Consent Mode
-  code: |-
-    runCode({tagType: 'consent', consentStatus: 'denied'});
-    runCode(configData);
-    assertThat(setWin[0].value.consent).isEqualTo('granted');
-    runCode({tagType: 'identify', userId: 'allowed'});
-    assertThat(calls).isEqualTo([['hrd.identify', 'allowed', {}]]);
-- name: W-16 Repeated variable Configuration revokes running tracker consent
-  code: |-
-    configData.consentSource = 'variable';
-    configData.consentVariable = 'granted';
-    runCode(configData);
-    configData.consentVariable = 'denied';
-    runCode(configData);
-    runCode({tagType: 'identify', userId: 'user'});
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
-- name: W-17 Missing source does not select Consent Mode
+- name: W-16 Repeated Configuration ignores saved consent sources
   code: |-
-    configData.consentSource = undefined;
+    const sources = ['gcm', 'variable', 'site'];
+    for (let i = 0; i < sources.length; i++) {
+      configData.consentSource = sources[i];
+      configData.consentVariable = 'granted';
+      runCode(configData);
+      assertThat(setWin[i].value.consent).isUndefined();
+      runCode({tagType: 'identify', userId: 'blocked'});
+    }
+    assertThat(modeReads).isEqualTo([]);
+    assertThat(calls).isEqualTo([]);
+- name: W-17 Events send while consent is unknown
+  code: |-
     runCode(configData);
     assertThat(setWin[0].value.consent).isUndefined();
-    runCode({tagType: 'identify', userId: 'user'});
-    assertThat(calls).isEqualTo([]);
-- name: W-18 Site consent must be the granted string
+    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'demo'});
+    assertThat(calls).isEqualTo([['hrd.track', 'demo', {}]]);
+- name: W-18 Site consent cannot authorize Identify
   code: |-
     configData.consentSource = 'site';
     runCode(configData);
-    assertThat(setWin[0].value.consent).isUndefined();
-    let status = true;
     mock('callInWindow', function (path) {
-      if (path === 'hrd.consentStatus') return {data: {consent: status}};
       calls.push(path);
+      return {data: {consent: 'granted'}};
     });
-    runCode({tagType: 'identify', userId: 'user'});
-    status = 'unknown';
-    runCode({tagType: 'identify', userId: 'user'});
+    runCode({tagType: 'identify', userId: 'blocked'});
     assertThat(calls).isEqualTo([]);
-    status = 'granted';
-    runCode({tagType: 'identify', userId: 'user'});
-    assertThat(calls).isEqualTo(['hrd.identify']);
-- name: W-19 Pending denial reaches startup when the variable has no newer decision
+- name: W-19 Pending denial survives a missing variable
   code: |-
     runCode({tagType: 'consent', consentStatus: 'denied'});
-    configData.consentSource = 'variable';
+    runCode({tagType: 'consent', consentStatus: 'variable'});
     runCode(configData);
-    assertThat(setWin[0].value.consent).isEqualTo('denied');
+    assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
 setup: |-
   const SOURCE_ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
   const configData = {
@@ -2541,7 +2440,6 @@ setup: |-
     collectPath: '/collect/',
     autoTrack: true,
     spa: true,
-    consentSource: 'gcm',
     debug: true
   };
   const GA4_PURCHASE = {
@@ -2570,8 +2468,7 @@ setup: |-
   let injectMode = 'success';
   let pendingOk;
   let consentGranted = true;
-  let consentListener;
-  let listenerCount = 0;
+  const modeReads = [];
   let windowHrd;
   let dl = {};
   const logged = function (text) {
@@ -2596,24 +2493,15 @@ setup: |-
   });
   const messages = [];
   mock('copyFromWindow', function (k) {
-    if (k === '__hardalConfig' && setWin.length) {
-      const value = setWin[setWin.length - 1].value;
-      const copy = {};
-      require('Object').keys(value).forEach(function (key) { copy[key] = value[key]; });
-      return copy;
-    }
     if (k === 'dataLayer') return messages.length ? messages : [dl];
     return k === 'hrd' ? windowHrd : undefined;
   });
   mock('callInWindow', function (path, a, b) { calls.push([path, a, b]); });
   mock('copyFromDataLayer', function (k) { return dl[k]; });
-  mock('isConsentGranted', function () { return consentGranted; });
-  mock('addConsentListener', function (t, fn) { listenerCount++; consentListener = fn; });
+  mock('isConsentGranted', function (type) { modeReads.push(type); return consentGranted; });
   mock('logToConsole', function (a) { logs.push(a); });
 
 
 ___NOTES___
 
 Hardal web template v1. Configuration writes window.__hardalConfig before loading tracker.js.
-
-

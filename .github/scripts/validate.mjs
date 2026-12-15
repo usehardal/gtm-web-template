@@ -162,8 +162,8 @@ function verify(dir, kind) {
       'no internal references in code, notes or README');
     const globals = perms.find(p => p.instance.key.publicId === 'access_globals').instance.param[0].value.listItem;
     ok(globals.some(g => g.mapValue[0].string === 'dataLayer' && g.mapValue[1].boolean), 'can read window.dataLayer');
-    ok(globals.some(g => g.mapValue[0].string === '__hardalConfig' && g.mapValue[1].boolean && g.mapValue[2].boolean),
-      'can read and update window.__hardalConfig during loading');
+    ok(globals.some(g => g.mapValue[0].string === '__hardalConfig' && !g.mapValue[1].boolean && g.mapValue[2].boolean && !g.mapValue[3].boolean),
+      'window.__hardalConfig is write-only');
     ok(readme.includes('tracker.js') && readme.includes('not live yet') && readme.includes('__hardalConfig'),
       'README explains the pending tracker update');
     const inj = perms.find((p) => p.instance.key.publicId === 'inject_script');

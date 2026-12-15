@@ -10,7 +10,7 @@
 
 # Hardal Analytics — Google Tag Manager web template
 
-Official Google Tag Manager (web container) template for [Hardal](https://usehardal.com): privacy-first, first-party analytics. It loads the Hardal tracker, sends every Hardal standard ecommerce and lead event from your GA4 dataLayer, and follows Google Consent Mode v2.
+Official Google Tag Manager (web container) template for [Hardal](https://usehardal.com): privacy-first, first-party analytics. It loads the Hardal tracker, sends every Hardal standard ecommerce and lead event from your GA4 dataLayer, and supports Google Consent Mode v2.
 
 > **Status: pre-release.** This template requires a `tracker.js` update that reads `window.__hardalConfig`. That update is not live yet. Until the template is in the Community Template Gallery, import `template.tpl` in GTM via **Templates → Tag Templates → New → ⋮ → Import**. Configuration fails if `tracker.js` loads without initializing `window.hrd`.
 
@@ -20,7 +20,7 @@ Official Google Tag Manager (web container) template for [Hardal](https://usehar
 
 - **Script host:** The template can inject only `https://analytics.usehardal.com/tracker.js`.
 - **Data stays first-party:** events go to *your* tracking domain (for example `https://analytics.example.com/collect/`), not to the script host.
-- **No IDs in URLs:** the Configuration tag writes `window.__hardalConfig` (tenant ID, source ID, tracking domain, collect path, auto-track, SPA, initial consent) before it injects the script.
+- **No IDs in URLs:** the Configuration tag writes `window.__hardalConfig` (tenant ID, source ID, tracking domain, collect path, auto-track, SPA) before it injects the script.
 - **Queue before load:** Up to 100 Event and Identify calls wait in page storage. Tag success while queued means the call was accepted. If initialization fails, calls stay queued until successful initialization or page unload. The latest pending consent is stored separately.
 
 ## Setup
@@ -28,7 +28,7 @@ Official Google Tag Manager (web container) template for [Hardal](https://usehar
 **Remove any existing Hardal snippet** before enabling Configuration so two trackers don’t run.
 
 1. Import `template.tpl` (or add **Hardal Analytics** from the Community Template Gallery).
-2. **Configuration tag** — Tag type *Configuration*, trigger **All Pages** (or *Consent Initialization – All Pages* only if your CMP sets Consent Mode defaults there first).
+2. **Configuration tag** — Tag type *Configuration*, trigger **All Pages**.
    - Tenant ID and Source ID from Hardal Setup.
    - Tracking domain: your first-party Hardal domain, `https://…`.
    - Automatic tracking (page_view, scroll depth, outbound clicks) and Single-page app tracking are on by default. With SPA tracking on, do **not** add a History Change page_view tag.
@@ -40,8 +40,8 @@ Official Google Tag Manager (web container) template for [Hardal](https://usehar
    - *Custom event*: a snake_case name that is not a standard event name.
    - Value must be a non-negative decimal and Currency a 3-letter ISO 4217 code (sent uppercased). Values coming from variables are re-checked when the tag fires; invalid ones are dropped with a debug warning.
    - The same tag firing twice for one `gtm.uniqueEventId` is sent once.
-4. **Identify tag** (optional) — fire after login or sign-up. Runs **only when consent is granted**. Never use an email address as the User ID. Traits: email, phone, firstName, lastName, birthday, gender, city, state, zip, country.
-5. **Consent update tag** (optional) — for a CMP callback trigger: *From Consent Mode*, *granted*, *denied* or a variable.
+4. **Consent update tag** — fire on your consent tool’s (CMP’s) consent-ready and consent-update triggers. Avoid **All Pages** because Google reports unset consent as granted.
+5. **Identify tag** (optional) — fire after login or sign-up. Runs **only after Consent update grants consent**. Never use an email address as the User ID. Traits: email, phone, firstName, lastName, birthday, gender, city, state, zip, country.
 
 For lead events, pass an array of lead objects in `ecommerce.leads` on the current dataLayer message or in the ecommerce variable. The tag fails if both `items` and `leads` are non-empty arrays.
 
@@ -49,21 +49,17 @@ Supported standard events: `view_item`, `view_item_list`, `select_item`, `view_p
 
 ## Consent (read this)
 
-With *Google Consent Mode v2* the tag reads `analytics_storage` when the Configuration tag fires and calls `hrd.consent('granted' | 'denied')` on every later change. *Denied* still measures anonymously (no identity, no identity cookie); *granted* enables identity.
+Consent starts unknown. If Consent update fires before the tracker loads, the latest decision is included in its startup settings. Events still send while consent is unknown or denied. To block tracking until consent, use GTM’s *Additional consent checks* on Configuration.
 
-> **Caveat — consent can read as granted when it is not.**
-> 1. Google reports a consent type that was **never set as granted**. Your CMP must set Consent Mode **defaults before** the Hardal Configuration tag fires.
-> 2. If a tag has **"always fire"** (no consent checks) enabled, `isConsentGranted` always returns `true`. **Never use "always fire" on Hardal tags.**
->
-> Use Preview with *Debug logging* on: the console shows the consent value the tag read.
+Existing Configuration tags ignore saved Consent source settings.
 
-Other consent sources: *Custom variable* (for CMPs without Consent Mode; returns `granted`, `denied`, or a boolean `true` or `false`) and *Site manages consent* (your code calls `hrd.consent`; the template never does). For "no tracking before consent", use GTM's built-in *Additional consent checks* on the Configuration tag.
+Only **Consent update** sets consent. Choose *From Consent Mode (analytics_storage)* to read Google’s state when the tag fires, choose *granted* or *denied* directly, or use *From variable* with `granted`, `denied` or a boolean (`true` or `false`). The string `false` also denies consent. Missing or unrecognized values leave consent unchanged and log a debug message. Send an explicit denial to revoke consent.
 
-Without a decision, Configuration omits `consent` and the tracker starts with unknown consent. A change during loading updates the startup settings before automatic tracking begins. Repeating Configuration with a decision updates the running tracker. Identify checks consent again before replaying queued calls.
+If an existing Consent update tag uses a variable directly in *Consent status*, select *From variable* and move it to *Consent variable*.
 
 ## Identify and hashing
 
-- The Identify tag calls `hrd.identify(userId, traits)` only when consent is **granted**. With *Google Consent Mode v2* it reads `analytics_storage` when it fires; with *Custom variable* it uses the latest value from the Configuration or Consent update tag; with *Site manages consent* it asks `hrd.consentStatus()`. If consent is denied or unknown, it logs a debug line and sends nothing.
+- Identify calls `hrd.identify(userId, traits)` only if the latest valid Consent update on this page granted consent. It checks again before replaying queued calls. If consent is denied or unknown, it logs a debug message and sends nothing.
 - Fire it **after** the Configuration tag (for example on a login or sign-up trigger, or with tag sequencing).
 - Traits are sent as entered (no hashing in the browser), over HTTPS to your first-party tracking domain. Hardal formats and SHA-256 hashes email and phone itself for each ad destination (Meta, TikTok, Google), so send raw values for the best match rates.
 
@@ -74,7 +70,7 @@ Without a decision, Configuration omits `consent` and the tracker starts with un
 - Use the documented field names. Alternative spellings are not mapped.
 - The duplicate-event list grows for the life of the page. Once 100 calls are waiting, extra calls are dropped with a debug message only.
 - If tracker initialization fails, the template does not automatically retry.
-- A running tracker accepts only granted or denied updates. If a decision becomes unavailable, Identify stops, but the tracker keeps its last decision. Send an explicit denial to revoke consent.
+- Google reports unset `analytics_storage` as granted. Fire Consent update only once your CMP has set consent. Avoid “always fire” on Consent update because it makes `isConsentGranted` return true.
 
 ## Debugging
 
@@ -89,10 +85,10 @@ Hardal does not deduplicate browser and server copies of one event yet. Send eac
 | Permission | Scope |
 | --- | --- |
 | Injects scripts | `https://analytics.usehardal.com/tracker.js` |
-| Accesses global variables | read and write `__hardalConfig`; read `hrd` and `dataLayer`; execute `hrd.track`, `hrd.identify`, `hrd.consent`, `hrd.consentStatus` |
+| Accesses global variables | write `__hardalConfig`; read `hrd` and `dataLayer`; execute `hrd.track`, `hrd.identify`, `hrd.consent` |
 | Reads data layer | `eventModel`, `event`, `gtm.uniqueEventId` |
 | Accesses consent state | read `analytics_storage` |
-| Accesses template storage | queue and settings for this page |
+| Accesses template storage | queue, latest consent and settings for this page |
 | Logs to console | debug only |
 
 No cookies, pixels or HTTP requests are made by the template; `tracker.js` sends the data.
