@@ -10,7 +10,7 @@
 
 # Hardal Analytics — Google Tag Manager web template
 
-Official Google Tag Manager (web container) template for [Hardal](https://usehardal.com): privacy-first, first-party analytics. It loads the Hardal tracker, sends every Hardal standard ecommerce and lead event from your GA4 dataLayer, and supports Google Consent Mode v2.
+Official Google Tag Manager (web container) template for [Hardal](https://usehardal.com): privacy-first, first-party analytics. It loads the Hardal tracker, sends supported ecommerce and lead events from your GA4 dataLayer, and supports Google Consent Mode v2.
 
 > **Status: pre-release.** This template requires a `tracker.js` update that reads `window.__hardalConfig`. That update is not live yet. Until the template is in the Community Template Gallery, import `template.tpl` in GTM via **Templates → Tag Templates → New → ⋮ → Import**. Configuration fails if `tracker.js` loads without initializing `window.hrd`.
 
@@ -39,13 +39,15 @@ Official Google Tag Manager (web container) template for [Hardal](https://usehar
    - *Standard event form*: pick a Hardal standard event and fill only its documented fields.
    - *Custom event*: a snake_case name that is not a standard event name.
    - Value must be a non-negative decimal and Currency a 3-letter ISO 4217 code (sent uppercased). Values coming from variables are re-checked when the tag fires; invalid ones are dropped with a debug warning.
-   - The same tag firing twice for one `gtm.uniqueEventId` is sent once.
+   - Tags with the same event name and `gtm.uniqueEventId` send only once.
 4. **Consent update tag** — fire on your consent tool’s (CMP’s) consent-ready and consent-update triggers. Avoid **All Pages** because Google reports unset consent as granted.
 5. **Identify tag** (optional) — fire after login or sign-up. Runs **only after Consent update grants consent**. Never use an email address as the User ID. Traits: email, phone, firstName, lastName, birthday, gender, city, state, zip, country.
 
-For lead events, pass an array of lead objects in `ecommerce.leads` on the current dataLayer message or in the ecommerce variable. The tag fails if both `items` and `leads` are non-empty arrays.
+For lead events, pass an array of lead objects in `ecommerce.leads` on the current dataLayer message or in the ecommerce variable. For supported events, the tag fails if both `items` and `leads` are non-empty arrays.
 
-Supported standard events: `view_item`, `view_item_list`, `select_item`, `view_promotion`, `select_promotion`, `search`, `add_to_cart`, `remove_from_cart`, `add_to_wishlist`, `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, `purchase`, `refund`, `generate_lead`, `sign_up`, `login`, `share`, `subscribe`, `trial_start`. Items are mapped to the [Hardal Item object](https://docs.usehardal.com/setup/events/standard-events#item-object); unknown GA4 item fields pass through unless you turn that off.
+Supported standard events: `view_item`, `view_item_list`, `select_item`, `view_promotion`, `select_promotion`, `search`, `add_to_cart`, `remove_from_cart`, `add_to_wishlist`, `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, `purchase`, `generate_lead`, `sign_up`, `login`, `share`, `subscribe`, `trial_start`. Items are mapped to the [Hardal Item object](https://docs.usehardal.com/setup/events/standard-events#item-object); unknown GA4 item fields pass through unless you turn that off.
+
+Version 1 does not support `refund`. The tag skips it from any source, including saved tags, and reports success. Turn on Debug logging to see the skip in GTM Preview.
 
 ## Consent (read this)
 

@@ -23,7 +23,7 @@ ___INFO___
     "displayName": "Hardal",
     "thumbnail": "data:image/png;base64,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"
   },
-  "description": "Privacy-first, first-party Hardal analytics: load tracker.js, send all Hardal standard ecommerce and lead events from GA4 dataLayer pushes, consent-gated identify and Google Consent Mode v2.",
+  "description": "Privacy-first, first-party Hardal analytics: load tracker.js, send supported ecommerce and lead events from GA4 dataLayer pushes, consent-gated identify and Google Consent Mode v2.",
   "containerContexts": [
     "WEB"
   ]
@@ -59,7 +59,7 @@ ___TEMPLATE_PARAMETERS___
         "displayValue": "Consent update"
       }
     ],
-    "help": "Add one Configuration tag on All Pages. Event, Identify and Consent update tags use it; calls fired before tracker.js loads are queued and sent when it loads. Send each event through either web or server GTM. Hardal counts it twice if you use both."
+    "help": "Add one Configuration tag on All Pages."
   },
   {
     "type": "GROUP",
@@ -79,7 +79,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "tenantId",
         "displayName": "Tenant ID",
         "simpleValueType": true,
-        "help": "From Hardal Setup.",
+        "help": "See Hardal Setup.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -97,7 +97,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "sourceId",
         "displayName": "Source ID",
         "simpleValueType": true,
-        "help": "The Signal (source) ID from Hardal Setup.",
+        "help": "Use the Signal ID from Hardal Setup.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -115,7 +115,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "trackingDomain",
         "displayName": "Tracking domain",
         "simpleValueType": true,
-        "help": "Your first-party Hardal tracking domain, for example https://analytics.example.com. Events are sent here; tracker.js itself loads from https://analytics.usehardal.com.",
+        "help": "Use your tracking URL, like https://analytics.example.com.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -142,7 +142,7 @@ ___TEMPLATE_PARAMETERS___
         "checkboxText": "Single-page app tracking",
         "simpleValueType": true,
         "defaultValue": true,
-        "help": "tracker.js follows history and hash changes and skips repeated URLs. Do not add a History Change page_view tag."
+        "help": "Skip the History Change tag for page views."
       },
       {
         "type": "GROUP",
@@ -155,7 +155,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "collectPath",
             "displayName": "Collect path",
             "simpleValueType": true,
-            "help": "Only change for non-standard setups.",
+            "help": "Usually leave this as /collect/.",
             "defaultValue": "/collect/"
           }
         ]
@@ -179,6 +179,7 @@ ___TEMPLATE_PARAMETERS___
         "type": "RADIO",
         "name": "eventSource",
         "displayName": "Event source",
+        "help": "Don't send the same event through both web and server GTM. Hardal counts it twice.",
         "simpleValueType": true,
         "defaultValue": "dataLayer",
         "radioItems": [
@@ -195,7 +196,7 @@ ___TEMPLATE_PARAMETERS___
                 "name": "ecommerceVariable",
                 "displayName": "Ecommerce variable",
                 "simpleValueType": true,
-                "help": "A variable returning a GA4-shaped ecommerce object: {items, value, currency, transaction_id, ...}.",
+                "help": "Choose a variable with GA4 ecommerce data.",
                 "valueValidators": [
                   {
                     "type": "NON_EMPTY"
@@ -246,7 +247,7 @@ ___TEMPLATE_PARAMETERS___
                 "name": "eventNameOverride",
                 "displayName": "Event name",
                 "simpleValueType": true,
-                "help": "Hardal event name to send.",
+                "help": "Name to send to Hardal.",
                 "valueValidators": [
                   {
                     "type": "NON_EMPTY"
@@ -329,10 +330,6 @@ ___TEMPLATE_PARAMETERS___
             "displayValue": "purchase"
           },
           {
-            "value": "refund",
-            "displayValue": "refund"
-          },
-          {
             "value": "generate_lead",
             "displayValue": "generate_lead"
           },
@@ -376,16 +373,11 @@ ___TEMPLATE_PARAMETERS___
             "name": "formTransactionId",
             "displayName": "Transaction ID",
             "simpleValueType": true,
-            "help": "Stable order ID (required).",
+            "help": "Required order ID.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
                 "paramValue": "purchase",
-                "type": "EQUALS"
-              },
-              {
-                "paramName": "standardEvent",
-                "paramValue": "refund",
                 "type": "EQUALS"
               }
             ],
@@ -400,7 +392,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formValue",
             "displayName": "Value",
             "simpleValueType": true,
-            "help": "Non-negative decimal, without tax and shipping. Variables are re-checked when the tag fires.",
+            "help": "Enter 0 or more before tax and shipping.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -445,11 +437,6 @@ ___TEMPLATE_PARAMETERS___
               {
                 "paramName": "standardEvent",
                 "paramValue": "purchase",
-                "type": "EQUALS"
-              },
-              {
-                "paramName": "standardEvent",
-                "paramValue": "refund",
                 "type": "EQUALS"
               },
               {
@@ -478,7 +465,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formCurrency",
             "displayName": "Currency",
             "simpleValueType": true,
-            "help": "3-letter ISO 4217 code; sent uppercased.",
+            "help": "Use three letters, like USD.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -527,11 +514,6 @@ ___TEMPLATE_PARAMETERS___
               },
               {
                 "paramName": "standardEvent",
-                "paramValue": "refund",
-                "type": "EQUALS"
-              },
-              {
-                "paramName": "standardEvent",
                 "paramValue": "generate_lead",
                 "type": "EQUALS"
               },
@@ -556,7 +538,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formTax",
             "displayName": "Tax",
             "simpleValueType": true,
-            "help": "Total tax.",
+            "help": "Tax paid.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -570,7 +552,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formShipping",
             "displayName": "Shipping",
             "simpleValueType": true,
-            "help": "Total shipping cost.",
+            "help": "Shipping cost.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -584,7 +566,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formCoupon",
             "displayName": "Coupon",
             "simpleValueType": true,
-            "help": "Event-level coupon code.",
+            "help": "Order coupon code.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -613,7 +595,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formShippingTier",
             "displayName": "Shipping tier",
             "simpleValueType": true,
-            "help": "For example Next-day.",
+            "help": "E.g. next day.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -627,7 +609,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formPaymentType",
             "displayName": "Payment type",
             "simpleValueType": true,
-            "help": "For example Credit Card.",
+            "help": "For example, card.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -641,7 +623,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formItemListId",
             "displayName": "Item list ID",
             "simpleValueType": true,
-            "help": "ID of the list.",
+            "help": "List ID.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -660,7 +642,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formItemListName",
             "displayName": "Item list name",
             "simpleValueType": true,
-            "help": "Name of the list.",
+            "help": "List name.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -679,7 +661,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formSearchTerm",
             "displayName": "Search term",
             "simpleValueType": true,
-            "help": "The term entered (required).",
+            "help": "Required search query.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -774,7 +756,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formLeadId",
             "displayName": "Lead ID",
             "simpleValueType": true,
-            "help": "Unique lead identifier (required).",
+            "help": "Required unique lead ID.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -793,7 +775,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formLeadSource",
             "displayName": "Lead source",
             "simpleValueType": true,
-            "help": "For example Trade show.",
+            "help": "E.g. a trade show.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -807,7 +789,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formMethod",
             "displayName": "Method",
             "simpleValueType": true,
-            "help": "For example Google, Email or WhatsApp.",
+            "help": "For example, email.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -831,7 +813,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formContentType",
             "displayName": "Content type",
             "simpleValueType": true,
-            "help": "For example product.",
+            "help": "E.g. a product.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -845,7 +827,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formItemId",
             "displayName": "Item ID",
             "simpleValueType": true,
-            "help": "ID of the shared content.",
+            "help": "Shared content ID.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -901,7 +883,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formTrialDays",
             "displayName": "Trial days",
             "simpleValueType": true,
-            "help": "Whole number of days.",
+            "help": "Use whole days.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -915,7 +897,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formItems",
             "displayName": "Items",
             "simpleValueType": true,
-            "help": "A variable returning the items array, for example {{DLV - ecommerce.items}}. Mapped to the Hardal Item object.",
+            "help": "Choose a variable with the list of items.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -981,11 +963,6 @@ ___TEMPLATE_PARAMETERS___
                 "paramName": "standardEvent",
                 "paramValue": "purchase",
                 "type": "EQUALS"
-              },
-              {
-                "paramName": "standardEvent",
-                "paramValue": "refund",
-                "type": "EQUALS"
               }
             ]
           }
@@ -996,7 +973,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "customEventName",
         "displayName": "Custom event name",
         "simpleValueType": true,
-        "help": "snake_case; must not reuse a standard Hardal event name.",
+        "help": "Use snake_case and don't reuse standard event names.",
         "enablingConditions": [
           {
             "paramName": "eventSource",
@@ -1022,7 +999,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "eventParameters",
         "displayName": "Event parameters",
         "newRowButtonText": "Add parameter",
-        "help": "Added to, or overriding, the mapped parameters.",
+        "help": "Add or replace event details.",
         "simpleTableColumns": [
           {
             "defaultValue": "",
@@ -1077,14 +1054,14 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "LABEL",
         "name": "identifyLabel",
-        "displayName": "Runs only when the latest Consent update granted consent. Fire it after the Configuration tag (for example on login or sign-up)."
+        "displayName": "Requires Configuration and consent via Consent update."
       },
       {
         "type": "TEXT",
         "name": "userId",
         "displayName": "User ID",
         "simpleValueType": true,
-        "help": "Your stable user or customer ID. Never use an email address as the ID.",
+        "help": "Use a customer ID, never an email.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -1194,14 +1171,14 @@ ___TEMPLATE_PARAMETERS___
             "displayValue": "From variable"
           }
         ],
-        "help": "Only Consent update sets consent. Fire it on your consent tool’s (CMP’s) consent-ready or consent-update trigger. Avoid All Pages because Google reports unset consent as granted."
+        "help": "Fire when consent is set or changes, never on All Pages."
       },
       {
         "type": "TEXT",
         "name": "consentVariable",
         "displayName": "Consent variable",
         "simpleValueType": true,
-        "help": "Return granted, denied or a boolean (true or false). The string 'false' also denies consent. Other values leave consent unchanged.",
+        "help": "Use granted, denied or a boolean. Text 'false' also denies.",
         "enablingConditions": [
           {
             "paramName": "consentStatus",
@@ -1247,7 +1224,7 @@ const QUEUE_MAX = 100;
 // Hardal standard events (docs.usehardal.com/setup/events/standard-events).
 const STANDARD_EVENTS = ['view_item', 'view_item_list', 'select_item', 'view_promotion',
   'select_promotion', 'search', 'add_to_cart', 'remove_from_cart', 'add_to_wishlist', 'view_cart',
-  'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase', 'refund',
+  'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase',
   'generate_lead', 'sign_up', 'login', 'share', 'subscribe', 'trial_start'];
 const EVENT_KEYS = ['transaction_id', 'value', 'currency', 'tax', 'shipping', 'coupon', 'items', 'leads',
   'item_list_id', 'item_list_name', 'search_term', 'shipping_tier', 'payment_type',
@@ -1558,11 +1535,13 @@ function runEvent() {
   const source = data.eventSource || 'dataLayer';
   const keepUnknown = data.keepUnknownItemFields !== false;
   const params = {};
+  let incomingName;
   let name;
   if (source === 'dataLayer' || source === 'variable') {
     const message = source === 'dataLayer' ? currentMessage(uid) : {};
     const ecommerce = source === 'dataLayer' ? message.ecommerce : data.ecommerceVariable;
-    name = data.eventNameMode === 'override' ? data.eventNameOverride : copyFromDataLayer('event', 1);
+    incomingName = copyFromDataLayer('event', 1);
+    name = data.eventNameMode === 'override' ? data.eventNameOverride : incomingName;
     if (getType(ecommerce) === 'object') {
       pick(ecommerce, params, EVENT_KEYS);
     } else {
@@ -1588,11 +1567,15 @@ function runEvent() {
       return data.gtmOnFailure();
     }
   }
+  if (isSet(name)) name = makeString(name);
+  if (incomingName === 'refund' || name === 'refund') {
+    debug('refund skipped: unsupported in v1');
+    return data.gtmOnSuccess();
+  }
   if (!isSet(name)) {
     debug('no event name; set an override or check the dataLayer event');
     return data.gtmOnFailure();
   }
-  name = makeString(name);
   (data.eventParameters || []).forEach(function (row) {
     if (isSet(row.key)) params[row.key] = row.value;
   });
@@ -2138,6 +2121,49 @@ scenarios:
     dl = {event: 'purchase', 'gtm.uniqueEventId': 3, eventModel: GA4_PURCHASE, lead_id: 'old'};
     runCode({tagType: 'event', eventSource: 'dataLayer'});
     assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', EXPECTED_PURCHASE]);
+- name: W-3d dataLayer refund is skipped successfully with a debug message
+  code: |-
+    dl = {event: 'refund', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 9};
+    runCode({tagType: 'event', eventSource: 'dataLayer', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3e Saved refund form is skipped successfully with a debug message
+  code: |-
+    runCode({tagType: 'event', eventSource: 'form', standardEvent: 'refund', formTransactionId: 'T-1001', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3f Custom refund is skipped successfully with a debug message
+  code: |-
+    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'refund', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3g dataLayer refund overridden to purchase is skipped
+  code: |-
+    dl = {event: 'refund', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 9};
+    runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'purchase', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3h dataLayer purchase overridden to refund is skipped
+  code: |-
+    dl = {event: 'purchase', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 9};
+    runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'refund', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
 - name: W-4 Variable source with a GA4 ecommerce object gives the same output as W-3
   code: |-
     runCode(configData);
@@ -2145,6 +2171,28 @@ scenarios:
     runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'inherit', keepUnknownItemFields: true});
     assertThat(calls.length).isEqualTo(1);
     assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', EXPECTED_PURCHASE]);
+- name: W-4b Variable refund override is skipped successfully with a debug message
+  code: |-
+    store.hrdReady = true;
+    windowHrd = {};
+    dl = {event: 'purchase'};
+    runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'override', eventNameOverride: 'refund', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-4c Variable refund overridden to purchase is skipped successfully with a debug message
+  code: |-
+    store.hrdReady = true;
+    windowHrd = {};
+    dl = {event: 'refund'};
+    runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'override', eventNameOverride: 'purchase', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
 - name: W-5 Invalid value and currency are dropped at runtime; valid ones are kept and uppercased
   code: |-
     runCode(configData);
