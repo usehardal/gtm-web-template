@@ -34,7 +34,7 @@ Official Google Tag Manager (web container) template for [Hardal](https://usehar
    - Automatic tracking (page_view, scroll depth, outbound clicks) and Single-page app tracking are on by default. With SPA tracking on, do **not** add a History Change page_view tag.
    - Internal domains for outbound-click classification are set on the source in Hardal, not in GTM.
 3. **Event tags** — Tag type *Event*, triggers on your GA4 ecommerce events (`view_item`, `add_to_cart`, `purchase` …).
-   - *GA4 ecommerce from the dataLayer* (default): zero mapping; reads the current push's `ecommerce` object and event name.
+   - *GA4 ecommerce from the dataLayer* (default): zero mapping; reads the current push's `ecommerce` object and event name. Top-level `value` and `currency` (GA4 lead events such as `generate_lead`) are read too; values inside `ecommerce` win.
    - *Variable*: a variable that returns a GA4-shaped ecommerce object (Shopify custom pixels, CMS setups).
    - *Standard event form*: pick a Hardal standard event and fill only its documented fields.
    - *Custom event*: a snake_case name that is not a standard event name.
