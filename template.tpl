@@ -2111,78 +2111,38 @@ scenarios:
     dl = {event: 'purchase', 'gtm.uniqueEventId': 3, eventModel: GA4_PURCHASE, lead_id: 'old'};
     runCode({tagType: 'event', eventSource: 'dataLayer'});
     assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', EXPECTED_PURCHASE]);
-- name: W-3d dataLayer refund is skipped successfully with a debug message
+- name: W-3d Refund is skipped successfully from every event source, before and after the tracker is ready
   code: |-
-    dl = {event: 'refund', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 9};
-    runCode({tagType: 'event', eventSource: 'dataLayer', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
-- name: W-3e Saved refund form is skipped successfully with a debug message
-  code: |-
-    runCode({tagType: 'event', eventSource: 'form', standardEvent: 'refund', formTransactionId: 'T-1001', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
-- name: W-3f Custom refund is skipped successfully with a debug message
-  code: |-
-    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'refund', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
-- name: W-3g dataLayer refund overridden to purchase is skipped
-  code: |-
-    dl = {event: 'refund', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 9};
-    runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'purchase', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
-- name: W-3h dataLayer purchase overridden to refund is skipped
-  code: |-
-    dl = {event: 'purchase', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 9};
-    runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'refund', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
-- name: W-3i Incoming refund skips form with purchase output
-  code: |-
-    dl = {event: 'refund'};
-    runCode({tagType: 'event', eventSource: 'form', standardEvent: 'purchase', formTransactionId: 'T-1001', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
-- name: W-3j Incoming refund skips custom with order_paid output
-  code: |-
+    const cases = [
+      [{event: 'refund', ecommerce: GA4_PURCHASE}, {eventSource: 'dataLayer'}],
+      [{event: 'refund', ecommerce: GA4_PURCHASE}, {eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'purchase'}],
+      [{event: 'purchase', ecommerce: GA4_PURCHASE}, {eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'refund'}],
+      [{}, {eventSource: 'form', standardEvent: 'refund', formTransactionId: 'T-1001'}],
+      [{event: 'refund'}, {eventSource: 'form', standardEvent: 'purchase', formTransactionId: 'T-1001'}],
+      [{}, {eventSource: 'custom', customEventName: 'refund'}],
+      [{event: 'refund'}, {eventSource: 'custom', customEventName: 'order_paid'}],
+      [{event: 'refund'}, {eventSource: 'custom', customEventName: 'purchase'}],
+      [{event: 'purchase'}, {eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'override', eventNameOverride: 'refund'}],
+      [{event: 'refund'}, {eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'override', eventNameOverride: 'purchase'}]
+    ];
+    const runAll = function () {
+      cases.forEach(function (c) {
+        dl = c[0];
+        dl['gtm.uniqueEventId'] = 9;
+        c[1].tagType = 'event';
+        c[1].debug = true;
+        runCode(c[1]);
+      });
+    };
+    runAll();
     store.hrdReady = true;
     windowHrd = {};
-    dl = {event: 'refund'};
-    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'order_paid', debug: true});
+    runAll();
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
     assertThat(calls).isEqualTo([]);
     assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
-- name: W-3k Incoming refund skips custom with purchase output
-  code: |-
-    dl = {event: 'refund'};
-    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'purchase', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
+    assertThat(logs.filter(function (l) { return l.indexOf('refund skipped') !== -1; }).length).isEqualTo(20);
 - name: W-4 Variable source with a GA4 ecommerce object gives the same output as W-3
   code: |-
     runCode(configData);
@@ -2190,28 +2150,6 @@ scenarios:
     runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'inherit', keepUnknownItemFields: true});
     assertThat(calls.length).isEqualTo(1);
     assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', EXPECTED_PURCHASE]);
-- name: W-4b Variable refund override is skipped successfully with a debug message
-  code: |-
-    store.hrdReady = true;
-    windowHrd = {};
-    dl = {event: 'purchase'};
-    runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'override', eventNameOverride: 'refund', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
-- name: W-4c Variable refund overridden to purchase is skipped successfully with a debug message
-  code: |-
-    store.hrdReady = true;
-    windowHrd = {};
-    dl = {event: 'refund'};
-    runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'override', eventNameOverride: 'purchase', debug: true});
-    assertApi('gtmOnSuccess').wasCalled();
-    assertApi('gtmOnFailure').wasNotCalled();
-    assertThat(calls).isEqualTo([]);
-    assertThat(store.hrdQueue).isUndefined();
-    assertThat(logged('refund skipped')).isTrue();
 - name: W-5 Invalid value and currency are dropped at runtime, valid ones are kept and uppercased
   code: |-
     runCode(configData);

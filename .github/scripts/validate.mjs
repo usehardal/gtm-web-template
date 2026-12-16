@@ -179,6 +179,9 @@ function verify(dir, kind) {
   }
   try { tests = yaml.load(out.TESTS); ok(true, 'TESTS is valid YAML'); } catch (e) { ok(false, 'TESTS YAML: ' + e.message); }
   ok(tests.scenarios.every(sc => !/[.;]/.test(sc.name)), 'scenario names contain no periods or semicolons');
+  // GTM's Run Tests builds one preview script that copies setup into every scenario and rejects it
+  // with "Invalid input" above about 640 KiB: 43 scenarios with this setup ran, 44 did not.
+  ok(tests.scenarios.length <= 40 && (tests.setup || '').length <= 2500, 'at most 40 scenarios and 2500 setup characters, so GTM can run all tests together');
   const meta = yaml.load(fs.readFileSync(path.join(root, dir, 'metadata.yaml'), 'utf8'));
   ok(meta && meta.homepage && meta.documentation && Array.isArray(meta.versions) && meta.versions[0].sha && meta.versions[0].changeNotes, 'metadata.yaml valid (homepage, documentation, versions[].sha/changeNotes)');
   ok(/Apache License\s+Version 2\.0/.test(fs.readFileSync(path.join(root, dir, 'LICENSE'), 'utf8')), 'LICENSE is Apache 2.0');
