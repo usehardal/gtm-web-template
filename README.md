@@ -87,7 +87,7 @@ Hardal does not deduplicate browser and server copies of one event yet. Send eac
 | Permission | Scope |
 | --- | --- |
 | Injects scripts | `https://analytics.usehardal.com/tracker.js` |
-| Accesses global variables | write `__hardalConfig`; read `hrd` and `dataLayer`; execute `hrd.track`, `hrd.identify`, `hrd.consent` |
+| Accesses global variables | read and write `__hardalConfig`; read `hrd` and `dataLayer`; execute `hrd.track`, `hrd.identify`, `hrd.consent` |
 | Reads data layer | `eventModel`, `event`, `gtm.uniqueEventId` |
 | Accesses consent state | read `analytics_storage` |
 | Accesses template storage | queue, latest consent and settings for this page |

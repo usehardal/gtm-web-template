@@ -162,8 +162,8 @@ function verify(dir, kind) {
       'no internal references in code, notes or README');
     const globals = perms.find(p => p.instance.key.publicId === 'access_globals').instance.param[0].value.listItem;
     ok(globals.some(g => g.mapValue[0].string === 'dataLayer' && g.mapValue[1].boolean), 'can read window.dataLayer');
-    ok(globals.some(g => g.mapValue[0].string === '__hardalConfig' && !g.mapValue[1].boolean && g.mapValue[2].boolean && !g.mapValue[3].boolean),
-      'window.__hardalConfig is write-only');
+    ok(globals.some(g => g.mapValue[0].string === '__hardalConfig' && g.mapValue[1].boolean && g.mapValue[2].boolean && !g.mapValue[3].boolean),
+      'window.__hardalConfig allows read and write only');
     ok(readme.includes('tracker.js') && readme.includes('not live yet') && readme.includes('__hardalConfig'),
       'README explains the pending tracker update');
     const inj = perms.find((p) => p.instance.key.publicId === 'inject_script');
@@ -178,6 +178,7 @@ function verify(dir, kind) {
     ok(ch.defaultValue === 'always', 'consentHandling default = always (anonymous when denied)');
   }
   try { tests = yaml.load(out.TESTS); ok(true, 'TESTS is valid YAML'); } catch (e) { ok(false, 'TESTS YAML: ' + e.message); }
+  ok(tests.scenarios.every(sc => !/[.;]/.test(sc.name)), 'scenario names contain no periods or semicolons');
   const meta = yaml.load(fs.readFileSync(path.join(root, dir, 'metadata.yaml'), 'utf8'));
   ok(meta && meta.homepage && meta.documentation && Array.isArray(meta.versions) && meta.versions[0].sha && meta.versions[0].changeNotes, 'metadata.yaml valid (homepage, documentation, versions[].sha/changeNotes)');
   ok(/Apache License\s+Version 2\.0/.test(fs.readFileSync(path.join(root, dir, 'LICENSE'), 'utf8')), 'LICENSE is Apache 2.0');
