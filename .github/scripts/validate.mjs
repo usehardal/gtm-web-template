@@ -182,6 +182,7 @@ function verify(dir, kind) {
   // GTM's Run Tests builds one preview script that copies setup into every scenario and rejects it
   // with "Invalid input" above 640 KiB (655,360 bytes). Estimate its size from a fit to sizes measured
   // in GTM (within 400 bytes) and keep 5 KB of margin. Setup costs about 1.35 bytes per scenario per character.
+  // The constant holds the template code as measured (about 16 KB); measure again after a large code change.
   const setupLen = (tests.setup || '').length;
   const codeLen = tests.scenarios.reduce((sum, sc) => sum + sc.code.length, 0);
   const previewBytes = Math.round(375639 + tests.scenarios.length * (1757 + 1.351 * setupLen) + 3.828 * codeLen);
