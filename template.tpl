@@ -1230,8 +1230,8 @@ const EVENT_KEYS = ['transaction_id', 'value', 'currency', 'tax', 'shipping', 'c
   'item_list_id', 'item_list_name', 'search_term', 'shipping_tier', 'payment_type',
   'promotion_id', 'promotion_name', 'creative_name', 'creative_slot', 'lead_id', 'lead_source',
   'method', 'content_type', 'item_id', 'list_name', 'list_id', 'plan', 'trial_days'];
-const TOP_LEVEL_KEYS = ['search_term', 'method', 'lead_id', 'lead_source', 'content_type',
-  'item_id', 'list_name', 'list_id', 'plan', 'trial_days'];
+const TOP_LEVEL_KEYS = ['value', 'currency', 'search_term', 'method', 'lead_id', 'lead_source',
+  'content_type', 'item_id', 'list_name', 'list_id', 'plan', 'trial_days'];
 const FORM_MAP = [['formTransactionId', 'transaction_id'], ['formValue', 'value'],
   ['formCurrency', 'currency'], ['formTax', 'tax'], ['formShipping', 'shipping'],
   ['formCoupon', 'coupon'], ['formItems', 'items'], ['formItemListId', 'item_list_id'],
@@ -2428,6 +2428,15 @@ scenarios:
     runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: {leads: leads}});
     const expected = ['hrd.track', 'generate_lead', {leads: leads}];
     assertThat(calls).isEqualTo([expected, expected]);
+- name: W-10b A top-level generate_lead push keeps value and currency, ecommerce wins over them
+  code: |-
+    runCode(configData);
+    dl = {event: 'generate_lead', 'gtm.uniqueEventId': 1, value: 50, currency: 'TRY', lead_id: 'L1', lead_source: 'web'};
+    runCode({tagType: 'event'});
+    dl = {event: 'generate_lead', 'gtm.uniqueEventId': 2, value: 50, currency: 'TRY', ecommerce: {value: 70, currency: 'EUR'}};
+    runCode({tagType: 'event'});
+    assertThat(calls[0]).isEqualTo(['hrd.track', 'generate_lead', {value: 50, currency: 'TRY', lead_id: 'L1', lead_source: 'web'}]);
+    assertThat(calls[1]).isEqualTo(['hrd.track', 'generate_lead', {value: 70, currency: 'EUR'}]);
 - name: W-11 Mixed nonempty items and leads fail before queueing
   code: |-
     dl = {event: 'purchase', ecommerce: {items: [{}], leads: [{}]}, 'gtm.uniqueEventId': 1};
