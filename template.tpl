@@ -2085,6 +2085,24 @@ scenarios:
     assertThat(store.hrdQueue).isUndefined();
 - name: W-3 dataLayer purchase is mapped to Hardal purchase with the Item object
   code: |-
+    const GA4_PURCHASE = {
+      transaction_id: 'T-1001',
+      value: '120.50',
+      currency: 'try',
+      tax: 10,
+      shipping: '5',
+      coupon: 'SUMMER',
+      items: [{item_id: 'SKU-1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: '50.25', quantity: '2', affiliation: 'Online'}]
+    };
+    const EXPECTED_PURCHASE = {
+      transaction_id: 'T-1001',
+      value: 120.5,
+      currency: 'TRY',
+      tax: 10,
+      shipping: 5,
+      coupon: 'SUMMER',
+      items: [{affiliation: 'Online', item_id: 'SKU-1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: 50.25, quantity: 2}]
+    };
     runCode(configData);
     dl = {event: 'purchase', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 7};
     runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'inherit', keepUnknownItemFields: true});
@@ -2106,50 +2124,148 @@ scenarios:
     assertThat(calls[1]).isEqualTo(['hrd.track', 'login', {method: 'email'}]);
 - name: W-3c A gtag event uses its eventModel when the Arguments object is unavailable
   code: |-
+    const GA4_PURCHASE = {
+      transaction_id: 'T-1001',
+      value: '120.50',
+      currency: 'try',
+      tax: 10,
+      shipping: '5',
+      coupon: 'SUMMER',
+      items: [{item_id: 'SKU-1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: '50.25', quantity: '2', affiliation: 'Online'}]
+    };
+    const EXPECTED_PURCHASE = {
+      transaction_id: 'T-1001',
+      value: 120.5,
+      currency: 'TRY',
+      tax: 10,
+      shipping: 5,
+      coupon: 'SUMMER',
+      items: [{affiliation: 'Online', item_id: 'SKU-1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: 50.25, quantity: 2}]
+    };
     runCode(configData);
     messages.push(undefined);
     dl = {event: 'purchase', 'gtm.uniqueEventId': 3, eventModel: GA4_PURCHASE, lead_id: 'old'};
     runCode({tagType: 'event', eventSource: 'dataLayer'});
     assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', EXPECTED_PURCHASE]);
-- name: W-3d Refund is skipped successfully from every event source, before and after the tracker is ready
+- name: W-3d dataLayer refund is skipped successfully with a debug message
   code: |-
-    const cases = [
-      [{event: 'refund', ecommerce: GA4_PURCHASE}, {eventSource: 'dataLayer'}],
-      [{event: 'refund', ecommerce: GA4_PURCHASE}, {eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'purchase'}],
-      [{event: 'purchase', ecommerce: GA4_PURCHASE}, {eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'refund'}],
-      [{}, {eventSource: 'form', standardEvent: 'refund', formTransactionId: 'T-1001'}],
-      [{event: 'refund'}, {eventSource: 'form', standardEvent: 'purchase', formTransactionId: 'T-1001'}],
-      [{}, {eventSource: 'custom', customEventName: 'refund'}],
-      [{event: 'refund'}, {eventSource: 'custom', customEventName: 'order_paid'}],
-      [{event: 'refund'}, {eventSource: 'custom', customEventName: 'purchase'}],
-      [{event: 'purchase'}, {eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'override', eventNameOverride: 'refund'}],
-      [{event: 'refund'}, {eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'override', eventNameOverride: 'purchase'}]
-    ];
-    const runAll = function () {
-      cases.forEach(function (c) {
-        dl = c[0];
-        dl['gtm.uniqueEventId'] = 9;
-        c[1].tagType = 'event';
-        c[1].debug = true;
-        runCode(c[1]);
-      });
-    };
-    runAll();
-    store.hrdReady = true;
-    windowHrd = {};
-    runAll();
+    dl = {event: 'refund', ecommerce: {value: 1}, 'gtm.uniqueEventId': 9};
+    runCode({tagType: 'event', eventSource: 'dataLayer', debug: true});
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
     assertThat(calls).isEqualTo([]);
     assertThat(store.hrdQueue).isUndefined();
-    assertThat(logs.filter(function (l) { return l.indexOf('refund skipped') !== -1; }).length).isEqualTo(20);
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3e Saved refund form is skipped successfully with a debug message
+  code: |-
+    runCode({tagType: 'event', eventSource: 'form', standardEvent: 'refund', formTransactionId: 'T-1001', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3f Custom refund is skipped successfully with a debug message
+  code: |-
+    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'refund', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3g dataLayer refund overridden to purchase is skipped
+  code: |-
+    dl = {event: 'refund', ecommerce: {value: 1}, 'gtm.uniqueEventId': 9};
+    runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'purchase', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3h dataLayer purchase overridden to refund is skipped
+  code: |-
+    dl = {event: 'purchase', ecommerce: {value: 1}, 'gtm.uniqueEventId': 9};
+    runCode({tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'override', eventNameOverride: 'refund', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3i Incoming refund skips form with purchase output
+  code: |-
+    dl = {event: 'refund'};
+    runCode({tagType: 'event', eventSource: 'form', standardEvent: 'purchase', formTransactionId: 'T-1001', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3j Incoming refund skips custom with order_paid output
+  code: |-
+    store.hrdReady = true;
+    windowHrd = {};
+    dl = {event: 'refund'};
+    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'order_paid', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-3k Incoming refund skips custom with purchase output
+  code: |-
+    dl = {event: 'refund'};
+    runCode({tagType: 'event', eventSource: 'custom', customEventName: 'purchase', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
 - name: W-4 Variable source with a GA4 ecommerce object gives the same output as W-3
   code: |-
+    const GA4_PURCHASE = {
+      transaction_id: 'T-1001',
+      value: '120.50',
+      currency: 'try',
+      tax: 10,
+      shipping: '5',
+      coupon: 'SUMMER',
+      items: [{item_id: 'SKU-1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: '50.25', quantity: '2', affiliation: 'Online'}]
+    };
+    const EXPECTED_PURCHASE = {
+      transaction_id: 'T-1001',
+      value: 120.5,
+      currency: 'TRY',
+      tax: 10,
+      shipping: 5,
+      coupon: 'SUMMER',
+      items: [{affiliation: 'Online', item_id: 'SKU-1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: 50.25, quantity: 2}]
+    };
     runCode(configData);
     dl = {event: 'purchase', 'gtm.uniqueEventId': 8};
     runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: GA4_PURCHASE, eventNameMode: 'inherit', keepUnknownItemFields: true});
     assertThat(calls.length).isEqualTo(1);
     assertThat(calls[0]).isEqualTo(['hrd.track', 'purchase', EXPECTED_PURCHASE]);
+- name: W-4b Variable refund override is skipped successfully with a debug message
+  code: |-
+    store.hrdReady = true;
+    windowHrd = {};
+    dl = {event: 'purchase'};
+    runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: {value: 1}, eventNameMode: 'override', eventNameOverride: 'refund', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
+- name: W-4c Variable refund overridden to purchase is skipped successfully with a debug message
+  code: |-
+    store.hrdReady = true;
+    windowHrd = {};
+    dl = {event: 'refund'};
+    runCode({tagType: 'event', eventSource: 'variable', ecommerceVariable: {value: 1}, eventNameMode: 'override', eventNameOverride: 'purchase', debug: true});
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+    assertThat(calls).isEqualTo([]);
+    assertThat(store.hrdQueue).isUndefined();
+    assertThat(logged('refund skipped')).isTrue();
 - name: W-5 Invalid value and currency are dropped at runtime, valid ones are kept and uppercased
   code: |-
     runCode(configData);
@@ -2171,7 +2287,7 @@ scenarios:
 - name: W-6 The same GTM uniqueEventId firing twice is sent once
   code: |-
     runCode(configData);
-    dl = {event: 'purchase', ecommerce: GA4_PURCHASE, 'gtm.uniqueEventId': 42};
+    dl = {event: 'purchase', ecommerce: {value: 1}, 'gtm.uniqueEventId': 42};
     const ev = {tagType: 'event', eventSource: 'dataLayer', eventNameMode: 'inherit', keepUnknownItemFields: true};
     runCode(ev);
     runCode(ev);
@@ -2446,24 +2562,6 @@ setup: |-
     autoTrack: true,
     spa: true,
     debug: true
-  };
-  const GA4_PURCHASE = {
-    transaction_id: 'T-1001',
-    value: '120.50',
-    currency: 'try',
-    tax: 10,
-    shipping: '5',
-    coupon: 'SUMMER',
-    items: [{item_id: 'SKU-1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: '50.25', quantity: '2', affiliation: 'Online'}]
-  };
-  const EXPECTED_PURCHASE = {
-    transaction_id: 'T-1001',
-    value: 120.5,
-    currency: 'TRY',
-    tax: 10,
-    shipping: 5,
-    coupon: 'SUMMER',
-    items: [{affiliation: 'Online', item_id: 'SKU-1', item_name: 'Shirt', item_brand: 'Acme', item_category: 'Apparel', price: 50.25, quantity: 2}]
   };
   let store = {};
   let calls = [];

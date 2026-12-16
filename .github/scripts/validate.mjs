@@ -180,8 +180,12 @@ function verify(dir, kind) {
   try { tests = yaml.load(out.TESTS); ok(true, 'TESTS is valid YAML'); } catch (e) { ok(false, 'TESTS YAML: ' + e.message); }
   ok(tests.scenarios.every(sc => !/[.;]/.test(sc.name)), 'scenario names contain no periods or semicolons');
   // GTM's Run Tests builds one preview script that copies setup into every scenario and rejects it
-  // with "Invalid input" above about 640 KiB: 43 scenarios with this setup ran, 44 did not.
-  ok(tests.scenarios.length <= 40 && (tests.setup || '').length <= 2500, 'at most 40 scenarios and 2500 setup characters, so GTM can run all tests together');
+  // with "Invalid input" above 640 KiB (655,360 bytes). Estimate its size from a fit to sizes measured
+  // in GTM (within 400 bytes) and keep 5 KB of margin. Setup costs about 1.35 bytes per scenario per character.
+  const setupLen = (tests.setup || '').length;
+  const codeLen = tests.scenarios.reduce((sum, sc) => sum + sc.code.length, 0);
+  const previewBytes = Math.round(375639 + tests.scenarios.length * (1757 + 1.351 * setupLen) + 3.828 * codeLen);
+  ok(previewBytes <= 650000, 'GTM can run all tests together (estimated preview script ' + previewBytes + ' of 650000 bytes)');
   const meta = yaml.load(fs.readFileSync(path.join(root, dir, 'metadata.yaml'), 'utf8'));
   ok(meta && meta.homepage && meta.documentation && Array.isArray(meta.versions) && meta.versions[0].sha && meta.versions[0].changeNotes, 'metadata.yaml valid (homepage, documentation, versions[].sha/changeNotes)');
   ok(/Apache License\s+Version 2\.0/.test(fs.readFileSync(path.join(root, dir, 'LICENSE'), 'utf8')), 'LICENSE is Apache 2.0');
