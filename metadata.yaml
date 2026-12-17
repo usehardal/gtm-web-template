@@ -1,7 +1,7 @@
 # Community Template Gallery metadata.
 # Replace the sha with the release commit of the public repo before submitting.
-homepage: "https://usehardal.com"
+homepage: "https://hardal.ai"
 documentation: "https://docs.usehardal.com/setup/web"
 versions:
   - sha: REPLACE_WITH_RELEASE_COMMIT_SHA
-    changeNotes: "Initial release: Configuration, Event (GA4 dataLayer, variable, standard form, custom), consent-gated Identify and Consent update tag types."
+    changeNotes: "Initial release: Base, Event (dataLayer, variable, standard event, custom event), Identify and Consent tag types."

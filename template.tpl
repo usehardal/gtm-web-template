@@ -13,7 +13,7 @@ ___INFO___
   "id": "cvt_temp_public_id",
   "version": 1,
   "securityGroups": [],
-  "displayName": "Hardal Analytics",
+  "displayName": "Hardal",
   "categories": [
     "ANALYTICS",
     "CONVERSIONS"
@@ -23,7 +23,7 @@ ___INFO___
     "displayName": "Hardal",
     "thumbnail": "data:image/png;base64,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"
   },
-  "description": "Privacy-first, first-party Hardal analytics: load tracker.js, send supported ecommerce and lead events from GA4 dataLayer pushes, consent-gated identify and Google Consent Mode v2.",
+  "description": "Sends your website events to Hardal. Query and analyze your first-party data across web and mobile.",
   "containerContexts": [
     "WEB"
   ]
@@ -44,7 +44,7 @@ ___TEMPLATE_PARAMETERS___
     "selectItems": [
       {
         "value": "config",
-        "displayValue": "Configuration"
+        "displayValue": "Base"
       },
       {
         "value": "event",
@@ -56,15 +56,15 @@ ___TEMPLATE_PARAMETERS___
       },
       {
         "value": "consent",
-        "displayValue": "Consent update"
+        "displayValue": "Consent"
       }
     ],
-    "help": "Add one Configuration tag on All Pages."
+    "help": "Base: Provide your Hardal setup details.<br>Event: Send events with variables.<br>Identify: Send your user's ID and data.<br>Consent: Send your visitor's consent choice."
   },
   {
     "type": "GROUP",
     "name": "configGroup",
-    "displayName": "Configuration",
+    "displayName": "Base",
     "groupStyle": "NO_ZIPPY",
     "enablingConditions": [
       {
@@ -76,10 +76,10 @@ ___TEMPLATE_PARAMETERS___
     "subParams": [
       {
         "type": "TEXT",
-        "name": "tenantId",
-        "displayName": "Tenant ID",
+        "name": "sourceId",
+        "displayName": "Source ID",
         "simpleValueType": true,
-        "help": "See Hardal Setup.",
+        "help": "Find your Source ID on the <a href=\"https://app.hardal.ai/setup\" target=\"_blank\">Hardal Setup page</a>.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -87,17 +87,17 @@ ___TEMPLATE_PARAMETERS___
           {
             "type": "REGEX",
             "args": ["^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[{][{][^{}]+[}][}])$"],
-            "errorMessage": "Enter a UUID from Hardal Setup or a GTM variable."
+            "errorMessage": "Enter the ID from the Hardal Setup page, or a GTM variable."
           }
         ],
         "alwaysInSummary": true
       },
       {
         "type": "TEXT",
-        "name": "sourceId",
-        "displayName": "Source ID",
+        "name": "tenantId",
+        "displayName": "Tenant ID",
         "simpleValueType": true,
-        "help": "Use the Signal ID from Hardal Setup.",
+        "help": "Find your Tenant ID on the <a href=\"https://app.hardal.ai/setup\" target=\"_blank\">Hardal Setup page</a>.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -105,7 +105,7 @@ ___TEMPLATE_PARAMETERS___
           {
             "type": "REGEX",
             "args": ["^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[{][{][^{}]+[}][}])$"],
-            "errorMessage": "Enter a UUID from Hardal Setup or a GTM variable."
+            "errorMessage": "Enter the ID from the Hardal Setup page, or a GTM variable."
           }
         ],
         "alwaysInSummary": true
@@ -113,52 +113,17 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "TEXT",
         "name": "trackingDomain",
-        "displayName": "Tracking domain",
+        "displayName": "Tracking URL",
         "simpleValueType": true,
-        "help": "Use your tracking URL, like https://analytics.example.com.",
+        "help": "Use your custom tracking URL from the <a href=\"https://app.hardal.ai/setup\" target=\"_blank\">Hardal Setup page</a>, or keep the default https://analytics.usehardal.com.",
         "valueValidators": [
           {
-            "type": "NON_EMPTY"
-          },
-          {
             "type": "REGEX",
-            "args": [
-              "^(https://[^\\s/]+(/.*)?|\\{\\{.+\\}\\})$"
-            ],
-            "errorMessage": "Enter an https:// URL, for example https://analytics.example.com"
+            "args": ["^(|https://[^\\s/]+(/.*)?|\\{\\{.+\\}\\})$"],
+            "errorMessage": "Enter an https:// URL, like https://analytics.usehardal.com."
           }
-        ]
-      },
-      {
-        "type": "CHECKBOX",
-        "name": "autoTrack",
-        "checkboxText": "Automatic tracking (page_view, scroll depth, outbound clicks)",
-        "simpleValueType": true,
-        "defaultValue": true
-      },
-      {
-        "type": "CHECKBOX",
-        "name": "spa",
-        "checkboxText": "Single-page app tracking",
-        "simpleValueType": true,
-        "defaultValue": true,
-        "help": "Skip the History Change tag for page views."
-      },
-      {
-        "type": "GROUP",
-        "name": "configAdvanced",
-        "displayName": "Advanced",
-        "groupStyle": "ZIPPY_CLOSED",
-        "subParams": [
-          {
-            "type": "TEXT",
-            "name": "collectPath",
-            "displayName": "Collect path",
-            "simpleValueType": true,
-            "help": "Usually leave this as /collect/.",
-            "defaultValue": "/collect/"
-          }
-        ]
+        ],
+        "defaultValue": "https://analytics.usehardal.com"
       }
     ]
   },
@@ -179,13 +144,13 @@ ___TEMPLATE_PARAMETERS___
         "type": "RADIO",
         "name": "eventSource",
         "displayName": "Event source",
-        "help": "Don't send the same event through both web and server GTM. Hardal counts it twice.",
+        "help": "dataLayer: Send the event pushed to the dataLayer.<br>Variable: Read the event data from a GTM variable.<br>Choose an event: Pick a standard event and fill in its fields.<br>Custom event: Send an event with your own name.<br>Send each event from web or server GTM, not both.",
         "simpleValueType": true,
         "defaultValue": "dataLayer",
         "radioItems": [
           {
             "value": "dataLayer",
-            "displayValue": "GA4 ecommerce from the dataLayer (current push)"
+            "displayValue": "dataLayer"
           },
           {
             "value": "variable",
@@ -196,7 +161,7 @@ ___TEMPLATE_PARAMETERS___
                 "name": "ecommerceVariable",
                 "displayName": "Ecommerce variable",
                 "simpleValueType": true,
-                "help": "Choose a variable with GA4 ecommerce data.",
+                "help": "A variable that returns the ecommerce data, like {{Ecommerce Data}}.",
                 "valueValidators": [
                   {
                     "type": "NON_EMPTY"
@@ -207,7 +172,7 @@ ___TEMPLATE_PARAMETERS___
           },
           {
             "value": "form",
-            "displayValue": "Standard event form"
+            "displayValue": "Choose an event"
           },
           {
             "value": "custom",
@@ -236,18 +201,18 @@ ___TEMPLATE_PARAMETERS___
         "radioItems": [
           {
             "value": "inherit",
-            "displayValue": "Use the dataLayer event name"
+            "displayValue": "Same as dataLayer"
           },
           {
             "value": "override",
-            "displayValue": "Override",
+            "displayValue": "Rename",
             "subParams": [
               {
                 "type": "TEXT",
                 "name": "eventNameOverride",
                 "displayName": "Event name",
                 "simpleValueType": true,
-                "help": "Name to send to Hardal.",
+                "help": "The event name to send, like purchase.",
                 "valueValidators": [
                   {
                     "type": "NON_EMPTY"
@@ -256,12 +221,13 @@ ___TEMPLATE_PARAMETERS___
               }
             ]
           }
-        ]
+        ],
+        "help": "Keep the dataLayer event name, or enter another one."
       },
       {
         "type": "SELECT",
         "name": "standardEvent",
-        "displayName": "Standard event",
+        "displayName": "Event",
         "macrosInSelect": false,
         "simpleValueType": true,
         "defaultValue": "purchase",
@@ -353,7 +319,8 @@ ___TEMPLATE_PARAMETERS___
             "value": "trial_start",
             "displayValue": "trial_start"
           }
-        ]
+        ],
+        "help": "Pick the event to send."
       },
       {
         "type": "GROUP",
@@ -373,7 +340,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formTransactionId",
             "displayName": "Transaction ID",
             "simpleValueType": true,
-            "help": "Required order ID.",
+            "help": "The order ID, like T-1001.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -392,7 +359,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formValue",
             "displayName": "Value",
             "simpleValueType": true,
-            "help": "Enter 0 or more before tax and shipping.",
+            "help": "The value before tax and shipping, like 120.50.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -453,10 +420,8 @@ ___TEMPLATE_PARAMETERS___
             "valueValidators": [
               {
                 "type": "REGEX",
-                "args": [
-                  "^(\\d+(\\.\\d+)?|\\{\\{.+\\}\\})$"
-                ],
-                "errorMessage": "Use a non-negative decimal such as 12.50, or a variable."
+                "args": ["^(\\d+(\\.\\d+)?|\\{\\{.+\\}\\})$"],
+                "errorMessage": "Use a number, like 12.50, or a variable."
               }
             ]
           },
@@ -465,7 +430,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formCurrency",
             "displayName": "Currency",
             "simpleValueType": true,
-            "help": "Use three letters, like USD.",
+            "help": "Three-letter code, like USD.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -526,10 +491,8 @@ ___TEMPLATE_PARAMETERS___
             "valueValidators": [
               {
                 "type": "REGEX",
-                "args": [
-                  "^([A-Za-z]{3}|\\{\\{.+\\}\\})$"
-                ],
-                "errorMessage": "Use a 3-letter ISO 4217 code such as TRY, or a variable."
+                "args": ["^([A-Za-z]{3}|\\{\\{.+\\}\\})$"],
+                "errorMessage": "Use a three-letter code, like USD, or a variable."
               }
             ]
           },
@@ -538,7 +501,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formTax",
             "displayName": "Tax",
             "simpleValueType": true,
-            "help": "Tax paid.",
+            "help": "Tax on the order, like 9.60.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -552,7 +515,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formShipping",
             "displayName": "Shipping",
             "simpleValueType": true,
-            "help": "Shipping cost.",
+            "help": "Shipping cost, like 4.99.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -566,7 +529,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formCoupon",
             "displayName": "Coupon",
             "simpleValueType": true,
-            "help": "Order coupon code.",
+            "help": "The coupon code used, like WINTER10.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -595,7 +558,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formShippingTier",
             "displayName": "Shipping tier",
             "simpleValueType": true,
-            "help": "E.g. next day.",
+            "help": "The shipping option chosen, like Next day.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -609,7 +572,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formPaymentType",
             "displayName": "Payment type",
             "simpleValueType": true,
-            "help": "For example, card.",
+            "help": "The payment method, like Credit card.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -623,7 +586,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formItemListId",
             "displayName": "Item list ID",
             "simpleValueType": true,
-            "help": "List ID.",
+            "help": "The list's ID, like related_products.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -642,7 +605,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formItemListName",
             "displayName": "Item list name",
             "simpleValueType": true,
-            "help": "List name.",
+            "help": "The list's name, like Related products.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -661,7 +624,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formSearchTerm",
             "displayName": "Search term",
             "simpleValueType": true,
-            "help": "Required search query.",
+            "help": "What the visitor searched for, like running shoes.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -680,7 +643,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formPromotionId",
             "displayName": "Promotion ID",
             "simpleValueType": true,
-            "help": "",
+            "help": "The promotion's ID, like summer_sale.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -699,7 +662,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formPromotionName",
             "displayName": "Promotion name",
             "simpleValueType": true,
-            "help": "",
+            "help": "The promotion's name, like Summer sale.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -718,7 +681,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formCreativeName",
             "displayName": "Creative name",
             "simpleValueType": true,
-            "help": "",
+            "help": "The banner's name, like summer_banner.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -737,7 +700,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formCreativeSlot",
             "displayName": "Creative slot",
             "simpleValueType": true,
-            "help": "",
+            "help": "Where the banner was shown, like hero_slot.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -756,7 +719,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formLeadId",
             "displayName": "Lead ID",
             "simpleValueType": true,
-            "help": "Required unique lead ID.",
+            "help": "A unique ID for the lead, like L-2045.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -775,7 +738,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formLeadSource",
             "displayName": "Lead source",
             "simpleValueType": true,
-            "help": "E.g. a trade show.",
+            "help": "Where the lead came from, like Trade show.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -789,7 +752,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formMethod",
             "displayName": "Method",
             "simpleValueType": true,
-            "help": "For example, email.",
+            "help": "How the visitor did it, like Google or email.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -813,7 +776,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formContentType",
             "displayName": "Content type",
             "simpleValueType": true,
-            "help": "E.g. a product.",
+            "help": "The type of content shared, like article.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -827,7 +790,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formItemId",
             "displayName": "Item ID",
             "simpleValueType": true,
-            "help": "Shared content ID.",
+            "help": "The ID of the shared content, like A-123.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -841,7 +804,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formListName",
             "displayName": "List name",
             "simpleValueType": true,
-            "help": "",
+            "help": "The list's name, like Weekly newsletter.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -855,7 +818,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formListId",
             "displayName": "List ID",
             "simpleValueType": true,
-            "help": "",
+            "help": "The list's ID, like newsletter_weekly.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -869,7 +832,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formPlan",
             "displayName": "Plan",
             "simpleValueType": true,
-            "help": "",
+            "help": "The plan's name, like Pro.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -883,7 +846,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formTrialDays",
             "displayName": "Trial days",
             "simpleValueType": true,
-            "help": "Use whole days.",
+            "help": "Trial length in whole days, like 14.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -897,7 +860,7 @@ ___TEMPLATE_PARAMETERS___
             "name": "formItems",
             "displayName": "Items",
             "simpleValueType": true,
-            "help": "Choose a variable with the list of items.",
+            "help": "A variable that returns the list of items, like {{Ecommerce Items}}.",
             "enablingConditions": [
               {
                 "paramName": "standardEvent",
@@ -973,7 +936,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "customEventName",
         "displayName": "Custom event name",
         "simpleValueType": true,
-        "help": "Use snake_case and don't reuse standard event names.",
+        "help": "Use lowercase and underscores, like video_complete. Don't use a standard event name.",
         "enablingConditions": [
           {
             "paramName": "eventSource",
@@ -987,10 +950,8 @@ ___TEMPLATE_PARAMETERS___
           },
           {
             "type": "REGEX",
-            "args": [
-              "^([a-z][a-z0-9_]*|\\{\\{.+\\}\\})$"
-            ],
-            "errorMessage": "Use snake_case, for example quote_requested."
+            "args": ["^([a-z][a-z0-9_]*|\\{\\{.+\\}\\})$"],
+            "errorMessage": "Use lowercase and underscores, like video_complete."
           }
         ]
       },
@@ -999,7 +960,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "eventParameters",
         "displayName": "Event parameters",
         "newRowButtonText": "Add parameter",
-        "help": "Add or replace event details.",
+        "help": "Add extra details, or replace a value the event already has.",
         "simpleTableColumns": [
           {
             "defaultValue": "",
@@ -1018,21 +979,6 @@ ___TEMPLATE_PARAMETERS___
             "displayName": "Value",
             "name": "value",
             "type": "TEXT"
-          }
-        ]
-      },
-      {
-        "type": "GROUP",
-        "name": "eventAdvanced",
-        "displayName": "Advanced",
-        "groupStyle": "ZIPPY_CLOSED",
-        "subParams": [
-          {
-            "type": "CHECKBOX",
-            "name": "keepUnknownItemFields",
-            "checkboxText": "Keep unknown item fields (affiliation, item_category4/5, ...)",
-            "simpleValueType": true,
-            "defaultValue": true
           }
         ]
       }
@@ -1054,14 +1000,14 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "LABEL",
         "name": "identifyLabel",
-        "displayName": "Requires Configuration and consent via Consent update."
+        "displayName": "Needs a Base tag, and fires only after the visitor gives consent."
       },
       {
         "type": "TEXT",
         "name": "userId",
         "displayName": "User ID",
         "simpleValueType": true,
-        "help": "Use a customer ID, never an email.",
+        "help": "Use an ID that never changes for this user, like a customer ID or email.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -1071,12 +1017,12 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "SIMPLE_TABLE",
         "name": "userTraits",
-        "displayName": "User traits",
-        "newRowButtonText": "Add trait",
+        "displayName": "User data",
+        "newRowButtonText": "Add data",
         "simpleTableColumns": [
           {
             "defaultValue": "email",
-            "displayName": "Trait",
+            "displayName": "Field",
             "name": "trait",
             "type": "SELECT",
             "isUnique": true,
@@ -1129,14 +1075,15 @@ ___TEMPLATE_PARAMETERS___
             "name": "value",
             "type": "TEXT"
           }
-        ]
+        ],
+        "help": "Extra details about the user, like email, phone or plan."
       }
     ]
   },
   {
     "type": "GROUP",
     "name": "consentGroup",
-    "displayName": "Consent update",
+    "displayName": "Consent",
     "groupStyle": "NO_ZIPPY",
     "enablingConditions": [
       {
@@ -1149,36 +1096,36 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "SELECT",
         "name": "consentStatus",
-        "displayName": "Consent status",
+        "displayName": "Consent",
         "macrosInSelect": false,
         "simpleValueType": true,
         "defaultValue": "gcm",
         "selectItems": [
           {
             "value": "gcm",
-            "displayValue": "From Consent Mode (analytics_storage)"
+            "displayValue": "From Google Consent Mode"
           },
           {
             "value": "granted",
-            "displayValue": "granted"
+            "displayValue": "Granted"
           },
           {
             "value": "denied",
-            "displayValue": "denied"
+            "displayValue": "Denied"
           },
           {
             "value": "variable",
-            "displayValue": "From variable"
+            "displayValue": "From a variable"
           }
         ],
-        "help": "Fire when consent is set or changes, never on All Pages."
+        "help": "From Google Consent Mode: Uses your consent banner's analytics choice.<br>Granted / Denied: Always sends this choice.<br>From a variable: Reads the choice from a GTM variable.<br>Fire this tag when the visitor makes or changes a choice, not on All Pages."
       },
       {
         "type": "TEXT",
         "name": "consentVariable",
         "displayName": "Consent variable",
         "simpleValueType": true,
-        "help": "Use granted, denied or a boolean. Text 'false' denies. Other values keep prior consent.",
+        "help": "The variable should return granted or denied.",
         "enablingConditions": [
           {
             "paramName": "consentStatus",
@@ -1190,11 +1137,65 @@ ___TEMPLATE_PARAMETERS___
     ]
   },
   {
-    "type": "CHECKBOX",
-    "name": "debug",
-    "checkboxText": "Debug logging (GTM Preview only)",
-    "simpleValueType": true,
-    "defaultValue": false
+    "type": "GROUP",
+    "name": "advanced",
+    "displayName": "Advanced",
+    "groupStyle": "ZIPPY_CLOSED",
+    "subParams": [
+      {
+        "type": "CHECKBOX",
+        "name": "autoTrack",
+        "checkboxText": "Automatic tracking",
+        "simpleValueType": true,
+        "defaultValue": true,
+        "help": "Sends page views, scroll depth and outbound link clicks without extra tags.",
+        "enablingConditions": [
+          {
+            "paramName": "tagType",
+            "paramValue": "config",
+            "type": "EQUALS"
+          }
+        ]
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "spa",
+        "checkboxText": "Enable SPA support",
+        "simpleValueType": true,
+        "defaultValue": true,
+        "help": "For sites that change pages without reloading, like React or Next.js: sends a page view on every URL change.",
+        "enablingConditions": [
+          {
+            "paramName": "tagType",
+            "paramValue": "config",
+            "type": "EQUALS"
+          }
+        ]
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "keepUnknownItemFields",
+        "checkboxText": "Keep extra product fields",
+        "simpleValueType": true,
+        "defaultValue": true,
+        "help": "Also sends product fields Hardal doesn't list, like affiliation.",
+        "enablingConditions": [
+          {
+            "paramName": "tagType",
+            "paramValue": "event",
+            "type": "EQUALS"
+          }
+        ]
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "debug",
+        "checkboxText": "Debug Mode",
+        "simpleValueType": true,
+        "defaultValue": false,
+        "help": "Shows in GTM Preview why an event or a field was not sent."
+      }
+    ]
   }
 ]
 
@@ -1217,6 +1218,7 @@ const Object = require('Object');
 
 // Tenant ID, Source ID and the tracking domain go through window.__hardalConfig, never into this URL.
 const TRACKER_URL = 'https://analytics.usehardal.com/tracker.js';
+const DEFAULT_TRACKING_URL = 'https://analytics.usehardal.com';
 const QUEUE_KEY = 'hrdQueue';
 const PENDING_CONSENT_KEY = 'hrdPendingConsent';
 const QUEUE_MAX = 100;
@@ -1480,8 +1482,8 @@ function stripSlash(s) {
 }
 
 function runConfiguration() {
-  if (!isSet(data.tenantId) || !isSet(data.sourceId) || !isSet(data.trackingDomain)) {
-    debug('Configuration needs Tenant ID, Source ID and Tracking domain');
+  if (!isSet(data.tenantId) || !isSet(data.sourceId)) {
+    debug('Base tag needs Source ID and Tenant ID');
     return data.gtmOnFailure();
   }
   // Same settings tracker.js reads from data-* attributes today:
@@ -1489,8 +1491,8 @@ function runConfiguration() {
   const config = {
     tenantId: makeString(data.tenantId),
     sourceId: makeString(data.sourceId),
-    hostUrl: stripSlash(data.trackingDomain),
-    collectEndpoint: isSet(data.collectPath) ? makeString(data.collectPath) : '/collect/',
+    hostUrl: (isSet(data.trackingDomain) ? stripSlash(data.trackingDomain) : '') || DEFAULT_TRACKING_URL,
+    collectEndpoint: '/collect/',
     autoTrack: makeString(data.autoTrack !== false),
     spa: makeString(data.spa !== false)
   };
@@ -2034,7 +2036,7 @@ ___WEB_PERMISSIONS___
 ___TESTS___
 
 scenarios:
-- name: W-1 Configuration writes __hardalConfig once and keeps IDs out of the script URL
+- name: W-1 Base tag writes __hardalConfig once and keeps IDs out of the script URL
   code: |-
     store.hrdPendingConsent = null;
     runCode(configData);
@@ -2066,6 +2068,12 @@ scenarios:
     runCode(configData);
     assertThat(setWin[1].value.autoTrack).isEqualTo('true');
     assertThat(setWin[1].value.spa).isEqualTo('false');
+- name: W-1c A blank Tracking URL sends to the default
+  code: |-
+    configData.trackingDomain = ' / ';
+    runCode(configData);
+    assertThat(setWin[0].value.hostUrl).isEqualTo('https://analytics.usehardal.com');
+    assertApi('gtmOnSuccess').wasCalled();
 - name: W-2 Events fired before tracker loads are queued (max 100, FIFO) and flushed on load
   code: |-
     injectMode = 'pending';
@@ -2292,7 +2300,7 @@ scenarios:
     runCode(ev);
     runCode(ev);
     assertThat(calls.length).isEqualTo(1);
-- name: W-7 Consent Mode is read only when Consent update fires
+- name: W-7 Consent Mode is read only when Consent tag fires
   code: |-
     runCode(configData);
     assertThat(modeReads).isEqualTo([]);
@@ -2317,7 +2325,7 @@ scenarios:
     assertThat(calls.length).isEqualTo(0);
     pendingOk();
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
-- name: W-7c Consent update keeps a boolean false CMP value as denied
+- name: W-7c Consent tag keeps a boolean false CMP value as denied
   code: |-
     runCode(configData);
     runCode({tagType: 'consent', consentStatus: false});
@@ -2352,7 +2360,7 @@ scenarios:
       assertThat(calls[i + 1]).isEqualTo(['hrd.track', 'custom_' + i, {}]);
     }
     assertThat(store.hrdPendingConsent).isUndefined();
-- name: W-7f Configuration ignores a saved variable and preserves an earlier grant
+- name: W-7f Base tag ignores a saved variable and preserves an earlier grant
   code: |-
     injectMode = 'pending';
     runCode({tagType: 'consent', consentStatus: 'granted'});
@@ -2366,7 +2374,7 @@ scenarios:
     pendingOk();
     assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined]]);
     assertThat(store.hrdConsentValue).isEqualTo('granted');
-- name: W-7g A consent update after Configuration is applied once after load
+- name: W-7g A consent change after the Base tag is applied once after load
   code: |-
     injectMode = 'pending';
     runCode({tagType: 'consent', consentStatus: 'denied'});
@@ -2498,7 +2506,7 @@ scenarios:
       }
     }
     assertThat(calls).isEqualTo([['hrd.consent', 'granted', undefined], ['hrd.consent', 'denied', undefined]]);
-- name: W-15b Repeated Configuration preserves revocation until a new grant
+- name: W-15b Repeated Base tags preserve revocation until a new grant
   code: |-
     runCode(configData);
     runCode({tagType: 'consent', consentStatus: 'denied'});
@@ -2508,7 +2516,7 @@ scenarios:
     runCode({tagType: 'consent', consentStatus: 'granted'});
     runCode({tagType: 'identify', userId: 'allowed'});
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined], ['hrd.consent', 'granted', undefined], ['hrd.identify', 'allowed', {}]]);
-- name: W-15c First Configuration preserves an earlier denial
+- name: W-15c First Base tag preserves an earlier denial
   code: |-
     runCode({tagType: 'consent', consentStatus: 'denied'});
     runCode(configData);
@@ -2526,7 +2534,7 @@ scenarios:
     pendingOk();
     runCode({tagType: 'identify', userId: 'blocked'});
     assertThat(calls).isEqualTo([['hrd.consent', 'denied', undefined]]);
-- name: W-16 Repeated Configuration ignores saved consent sources
+- name: W-16 Repeated Base tags ignore saved consent sources
   code: |-
     const sources = ['gcm', 'variable', 'site'];
     for (let i = 0; i < sources.length; i++) {
@@ -2567,7 +2575,6 @@ setup: |-
     tenantId: 'tenant-1',
     sourceId: SOURCE_ID,
     trackingDomain: 'https://analytics.example.com/',
-    collectPath: '/collect/',
     autoTrack: true,
     spa: true,
     debug: true
@@ -2616,4 +2623,4 @@ setup: |-
 
 ___NOTES___
 
-Hardal web template v1. Configuration writes window.__hardalConfig before loading tracker.js.
+Hardal web template v1. The Base tag writes window.__hardalConfig before loading tracker.js.
