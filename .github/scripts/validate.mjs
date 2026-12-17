@@ -164,8 +164,8 @@ function verify(dir, kind) {
     ok(globals.some(g => g.mapValue[0].string === 'dataLayer' && g.mapValue[1].boolean), 'can read window.dataLayer');
     ok(globals.some(g => g.mapValue[0].string === '__hardalConfig' && g.mapValue[1].boolean && g.mapValue[2].boolean && !g.mapValue[3].boolean),
       'window.__hardalConfig allows read and write only');
-    ok(readme.includes('tracker.js') && readme.includes('not live yet') && readme.includes('__hardalConfig'),
-      'README explains the pending tracker update');
+    ok(readme.includes('tracker.js') && readme.includes('__hardalConfig'),
+      'README explains how the template configures tracker.js');
     const inj = perms.find((p) => p.instance.key.publicId === 'inject_script');
     const urls = inj.instance.param[0].value.listItem.map((x) => x.string);
     ok(deepEqual(urls, ['https://analytics.usehardal.com/tracker.js']), 'inject_script allows only https://analytics.usehardal.com/tracker.js');
