@@ -1118,7 +1118,7 @@ ___TEMPLATE_PARAMETERS___
             "displayValue": "From a variable"
           }
         ],
-        "help": "From Google Consent Mode: Uses your consent banner's analytics choice.<br>Granted / Denied: Always sends this choice.<br>From a variable: Reads the choice from a GTM variable.<br>Fire this tag when the visitor makes or changes a choice, not on All Pages."
+        "help": "From Google Consent Mode: Uses the analytics choice from Google Consent Mode. Make sure it's set up correctly on your site.<br>Granted / Denied: Always sends this choice.<br>From a variable: Reads the choice from a GTM variable.<br>Fire this tag when the visitor makes or changes a choice, not on All Pages."
       },
       {
         "type": "TEXT",
